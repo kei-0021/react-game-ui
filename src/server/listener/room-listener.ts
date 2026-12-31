@@ -1,7 +1,14 @@
 // src/server/listener/room-listener.ts
 import { GameParam, RoomState } from '@/index.js';
 import { GameId, RoomId } from '@/types/definition.js';
-import { GameComponentData, GameNextRoundData, GameNextTrunData, RoomJoinData } from '@/types/socketData.js';
+import {
+  GameComponentData,
+  GameNextRoundData,
+  GameNextTrunData,
+  PlayerAvatarUpdateData,
+  RoomJoinData,
+} from '@/types/socketData.js';
+import { isValidPlayerAvatarDataUrl } from '@/utils/player-avatar.js';
 import { Server, Socket } from 'socket.io';
 import { syncState } from '../emitter/sync-state.js';
 import { server_log } from '../log/logger.js';
@@ -15,7 +22,7 @@ export function registerRoomListeners(
   activeRooms: Map<RoomId, RoomState>,
 ) {
   // ルーム参加
-  socket.on('room:join', async ({ roomId, playerName, gameId }: RoomJoinData) => {
+  socket.on('room:join', async ({ roomId, playerName, gameId, avatarDataUrl }: RoomJoinData) => {
     let state = activeRooms.get(roomId);
     const param = gameParams[gameId];
 
@@ -33,7 +40,7 @@ export function registerRoomListeners(
     // プレイヤークラスの初期化
     let newPlayer = state.players.find((p) => p.socketId === socket.id);
     if (!newPlayer) {
-      newPlayer = createPlayer(param, state, playerName, socket.id);
+      newPlayer = createPlayer(param, state, playerName, socket.id, avatarDataUrl);
       state.players.push(newPlayer);
       server_log('room', gameId, roomId, `${newPlayer.name} (${newPlayer.id})が参加しました`);
     } else {
@@ -57,6 +64,20 @@ export function registerRoomListeners(
     const param = gameParams[state.gameId];
     const roomManager = new RoomManager(io, param, state);
     syncState(state, roomManager, io);
+  });
+
+  socket.on('player:avatar:update', ({ avatarDataUrl }: PlayerAvatarUpdateData) => {
+    if (avatarDataUrl !== null && !isValidPlayerAvatarDataUrl(avatarDataUrl)) return;
+
+    for (const state of activeRooms.values()) {
+      const player = state.players.find((item) => item.socketId === socket.id);
+      if (!player) continue;
+
+      player.avatarDataUrl = avatarDataUrl ?? undefined;
+      const param = gameParams[state.gameId];
+      new RoomManager(io, param, state).emitPlayerUpdate();
+      break;
+    }
   });
 
   // 次のターン

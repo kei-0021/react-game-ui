@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Deck,
   GameTurnUpdateData,
+  getStoredPlayerAvatar,
   GridBoard,
   Player,
   PlayerId,
@@ -89,6 +90,7 @@ export function DeepAbyssRoom() {
       roomId,
       gameId: GAME_PRESET_ID,
       playerName: userName.trim(),
+      avatarDataUrl: getStoredPlayerAvatar(),
     } as RoomJoinData);
   }, [socket, roomId, userName, isJoining]);
 

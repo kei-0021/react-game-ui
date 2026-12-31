@@ -146,6 +146,7 @@ import {
   ControlPanel,
   Deck,
   DynamicComponent,
+  getStoredPlayerAvatar,
   PlayField,
   RemoteCursor,
   ScoreBoard,
@@ -208,6 +209,7 @@ export function ${pascalName}Room() {
       roomId,
       gameId: "${lowerName}",
       playerName: userName.trim(),
+      avatarDataUrl: getStoredPlayerAvatar(),
     } as RoomJoinData);
   }, [socket, roomId, userName, isJoining]);
 

@@ -42,6 +42,7 @@ export { type CellData } from './types/cell.js';
 export { Phase } from './types/phase.js';
 /* @ts-ignore */
 export { useSocket } from './hooks/useSocket.js';
+export { clearStoredPlayerAvatar, getStoredPlayerAvatar, storePlayerAvatar } from './utils/player-avatar.js';
 /* @ts-ignore */
 export {
   type CardPlayData,
@@ -50,6 +51,7 @@ export {
   type LobbyGameList,
   type LobbyRoomList,
   type PhaseUpdateData,
+  type PlayerAvatarUpdateData,
   type RoomJoinData,
   type RoomMeta,
 } from './types/socketData.js';

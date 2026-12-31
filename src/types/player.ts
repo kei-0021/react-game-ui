@@ -11,6 +11,7 @@ import type { TokenData } from './token.js';
  * @property {string} name - 画面に表示されるプレイヤーの表示名
  * @property {string} socketId - リアルタイム通信（Socket.io等）に使用する接続識別子
  * @property {string} color - プレイヤーのイメージカラー（HSL形式やHEX形式の文字列）
+ * @property {string} [avatarDataUrl] - プレイヤーアイコンのPNGデータURL
  * @property {Card[]} cards - プレイヤーが手札として所持しているカードの配列
  * @property {boolean} isHolding - カードをホールドしている状態かどうかのフラグ
  * @property {Token[]} tokens - プレイヤーが保有しているトークンのリスト
@@ -22,6 +23,7 @@ export type Player = {
   name: string;
   socketId: string;
   color: string;
+  avatarDataUrl?: string;
   cards: CardData[];
   isHolding: boolean;
   tokens: TokenData[];

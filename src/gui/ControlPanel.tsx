@@ -2,13 +2,22 @@
 import { ComponentId, DeckId, DraggableData, DraggableId, GameParam, TokenStoreId } from '@/index.js';
 import { ComponentInfo } from '@/types/component.js';
 import { Instruction } from '@/types/instruction.js';
-import { GameParamUpdateData } from '@/types/socketData.js';
-import { useEffect, useMemo, useState } from 'react';
+import { GameParamUpdateData, PlayerAvatarUpdateData } from '@/types/socketData.js';
+import { clearStoredPlayerAvatar, getStoredPlayerAvatar, storePlayerAvatar } from '@/utils/player-avatar.js';
+import { useEffect, useId, useMemo, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import type { Socket } from 'socket.io-client';
 import { ComponentFactory } from './ComponentFactory.js';
 import styles from './ControlPanel.module.css';
 import { GameFactory } from './GameFactory.js';
 import { LogicFactory } from './LogicFactory.js';
+
+type ControlPanelTab = 'player' | 'games' | 'settings';
+
+const CONTROL_PANEL_TABS: { id: ControlPanelTab; label: string }[] = [
+  { id: 'player', label: 'プレイヤー設定' },
+  { id: 'games', label: 'ゲーム作成・削除' },
+  { id: 'settings', label: 'ゲーム設定' },
+];
 
 /**
  * ゲームの設定管理およびリアルタイム更新を行う。
@@ -34,6 +43,10 @@ export const ControlPanel = ({
   onToggle: () => void;
 }) => {
   const [selectedGameId, setSelectedGameId] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<ControlPanelTab>('player');
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string>(() => getStoredPlayerAvatar() ?? '');
+  const [avatarError, setAvatarError] = useState('');
+  const controlPanelId = useId();
 
   // 各種パラメータの状態
   const [maxPlayers, setMaxPlayers] = useState(1);
@@ -67,6 +80,79 @@ export const ControlPanel = ({
 
   /** 現在選択されているゲームのオブジェクトをメモ化 */
   const selectedGame = useMemo(() => GameParam.find((g) => g.gameId === selectedGameId), [selectedGameId, GameParam]);
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentTabIndex: number) => {
+    let nextTabIndex: number;
+    if (event.key === 'ArrowRight') {
+      nextTabIndex = (currentTabIndex + 1) % CONTROL_PANEL_TABS.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextTabIndex = (currentTabIndex - 1 + CONTROL_PANEL_TABS.length) % CONTROL_PANEL_TABS.length;
+    } else if (event.key === 'Home') {
+      nextTabIndex = 0;
+    } else if (event.key === 'End') {
+      nextTabIndex = CONTROL_PANEL_TABS.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const nextTab = CONTROL_PANEL_TABS[nextTabIndex];
+    setActiveTab(nextTab.id);
+    document.getElementById(`${controlPanelId}-tab-${nextTab.id}`)?.focus();
+  };
+
+  const handleAvatarFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setAvatarError('PNG、JPEG、WebP形式の画像を選択してください。');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarError('画像は5MB以下にしてください。');
+      return;
+    }
+
+    let bitmap: ImageBitmap | undefined;
+    try {
+      bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas is unavailable');
+
+      const scale = Math.max(128 / bitmap.width, 128 / bitmap.height);
+      const width = bitmap.width * scale;
+      const height = bitmap.height * scale;
+      context.drawImage(bitmap, (128 - width) / 2, (128 - height) / 2, width, height);
+
+      const nextAvatarDataUrl = canvas.toDataURL('image/png');
+      if (!storePlayerAvatar(nextAvatarDataUrl)) throw new Error('Avatar could not be stored');
+
+      setAvatarDataUrl(nextAvatarDataUrl);
+      setAvatarError('');
+      socket.emit('player:avatar:update', { avatarDataUrl: nextAvatarDataUrl } as PlayerAvatarUpdateData);
+    } catch {
+      setAvatarError('画像を読み込めませんでした。別の画像を選択してください。');
+    } finally {
+      bitmap?.close();
+    }
+  };
+
+  const handleAvatarRemove = () => {
+    if (!clearStoredPlayerAvatar()) {
+      setAvatarError('アイコンを削除できませんでした。');
+      return;
+    }
+
+    setAvatarDataUrl('');
+    setAvatarError('');
+    socket.emit('player:avatar:update', { avatarDataUrl: null } as PlayerAvatarUpdateData);
+  };
 
   /** 変更検知フラグ（Dirtyチェック） */
   const isMaxPlayersDirty = maxPlayers !== initialValues.maxPlayers;
@@ -206,135 +292,212 @@ export const ControlPanel = ({
         <div className={styles.scrollContainer}>
           <h3 className={styles.title}>コントロールパネル</h3>
 
+          <div className={styles.tabList} role="tablist" aria-label="コントロールパネルの設定">
+            {CONTROL_PANEL_TABS.map((tab, tabIndex) => (
+              <button
+                key={tab.id}
+                id={`${controlPanelId}-tab-${tab.id}`}
+                className={`${styles.tabButton} ${activeTab === tab.id ? styles.tabButtonActive : ''}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`${controlPanelId}-panel-${tab.id}`}
+                tabIndex={activeTab === tab.id ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, tabIndex)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* ゲームの箱（作成・選択・削除）を管理 */}
-          <GameFactory
-            socket={socket}
-            GameParam={GameParam}
-            selectedGameId={selectedGameId}
-            onSelect={setSelectedGameId}
-          />
-          {/* Factoryにリスト管理と削除機能を集約 */}
-          <hr className={styles.divider} />
-
-          {/* Factoryにリスト管理と削除機能を集約 */}
-          <ComponentFactory
-            onAdd={handleAddComponent}
-            onDelete={handleDeleteComponent}
-            existingComponents={localComponents}
-            fullGameParam={selectedGame}
-            containerRef={containerRef}
-          />
-
-          <hr className={styles.divider} />
-
-          {/* 各種ゲームパラメータ調整エリア */}
-          {selectedGame && (
-            <>
-              {/* 最大プレイヤー数設定 */}
-              {selectedGame.maxPlayers !== undefined && (
-                <div className={styles.field}>
-                  <div className={styles.rangeHeader}>
-                    <div className={styles.label}>
-                      最大プレイヤー数: {isMaxPlayersDirty && <span className={styles.dirtyLabel}>(変更あり)</span>}
-                    </div>
-                    <span className={styles.rangeValue}>{maxPlayers}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    className={styles.slider}
-                    value={maxPlayers}
-                    onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                  />
-                </div>
-              )}
-
-              {/* 手札設定 */}
-              {Object.entries(initialHand).map(([deckId, count]) => (
-                <div key={`hand-${deckId}`} className={styles.rangeField}>
-                  <div className={styles.rangeHeader}>
-                    <div className={styles.label}>
-                      <strong>Hand: {deckId}</strong>
-                      {initialValues.initialHand[deckId as DeckId] !== count && (
-                        <span className={styles.dirtyLabel}>(変更あり)</span>
-                      )}
-                    </div>
-                    <span className={styles.rangeValue}>{count}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="10"
-                    className={styles.slider}
-                    value={count}
-                    onChange={(e) => {
-                      setInitialHand({
-                        ...initialHand,
-                        [deckId]: Number(e.target.value),
-                      });
-                    }}
-                  />
-                </div>
-              ))}
-
-              {/* トークン設定 */}
-              {Object.entries(initialTokens).map(([tokenId, count]) => (
-                <div key={`token-${tokenId}`} className={styles.rangeField}>
-                  <div className={styles.rangeHeader}>
-                    <div className={styles.label}>
-                      <strong>Token: {tokenId}</strong>
-                      {initialValues.initialTokens[tokenId as TokenStoreId] !== count && (
-                        <span className={styles.dirtyLabel}>(変更あり)</span>
-                      )}
-                    </div>
-                    <span className={styles.rangeValue}>{count}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="10"
-                    className={styles.slider}
-                    value={count}
-                    onChange={(e) => {
-                      setInitialTokens({
-                        ...initialTokens,
-                        [tokenId]: Number(e.target.value),
-                      });
-                    }}
-                  />
-                </div>
-              ))}
-            </>
-          )}
-
-          <hr className={styles.divider} />
-
-          {/* ロジック設定 */}
-          <LogicFactory
-            selectedGame={selectedGame}
-            isSaving={isSaving}
-            onSync={(isDirty, data) => setLogicSync({ isDirty, data })}
-          />
-          <hr className={styles.divider} />
-
-          {/* 保存・反映ボタン */}
-          <button
-            className={styles.saveButton}
-            onClick={handleSave}
-            disabled={
-              !socket.connected ||
-              isSaving ||
-              (!isMaxPlayersDirty &&
-                !isHandDirty &&
-                !isTokensDirty &&
-                !isComponentsDirty &&
-                !isDraggablesDirty &&
-                !logicSync.isDirty)
-            }
+          <section
+            id={`${controlPanelId}-panel-games`}
+            className={styles.tabPanel}
+            role="tabpanel"
+            aria-labelledby={`${controlPanelId}-tab-games`}
+            hidden={activeTab !== 'games'}
           >
-            {isSaving ? '保存中...' : showSuccess ? '完了' : '変更箇所のみ反映'}
-          </button>
+            <GameFactory
+              socket={socket}
+              GameParam={GameParam}
+              selectedGameId={selectedGameId}
+              onSelect={setSelectedGameId}
+            />
+          </section>
+
+          <section
+            id={`${controlPanelId}-panel-player`}
+            className={styles.tabPanel}
+            role="tabpanel"
+            aria-labelledby={`${controlPanelId}-tab-player`}
+            hidden={activeTab !== 'player'}
+          >
+            <section className={styles.avatarSection} aria-labelledby={`${controlPanelId}-avatar-title`}>
+              <h4 id={`${controlPanelId}-avatar-title`} className={styles.avatarTitle}>
+                プレイヤーアイコン
+              </h4>
+              <div className={styles.avatarControls}>
+                <div className={styles.avatarPreview}>
+                  {avatarDataUrl ? <img src={avatarDataUrl} alt="アップロードしたアイコン" /> : <span>?</span>}
+                </div>
+                <div className={styles.avatarActions}>
+                  <label className={styles.avatarUploadButton} htmlFor="player-avatar-upload">
+                    画像を選択
+                  </label>
+                  <input
+                    id="player-avatar-upload"
+                    className={styles.avatarFileInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleAvatarFileChange}
+                  />
+                  <button
+                    className={styles.avatarResetButton}
+                    type="button"
+                    onClick={handleAvatarRemove}
+                    disabled={!avatarDataUrl}
+                  >
+                    削除
+                  </button>
+                </div>
+              </div>
+              <p className={styles.avatarHint}>未設定時は、スコアボードで名前の頭文字を表示します。</p>
+              {avatarError && (
+                <p className={styles.avatarError} role="alert">
+                  {avatarError}
+                </p>
+              )}
+            </section>
+          </section>
+
+          <section
+            id={`${controlPanelId}-panel-settings`}
+            className={styles.tabPanel}
+            role="tabpanel"
+            aria-labelledby={`${controlPanelId}-tab-settings`}
+            hidden={activeTab !== 'settings'}
+          >
+            <ComponentFactory
+              onAdd={handleAddComponent}
+              onDelete={handleDeleteComponent}
+              existingComponents={localComponents}
+              fullGameParam={selectedGame}
+              containerRef={containerRef}
+            />
+
+            <hr className={styles.divider} />
+
+            {/* 各種ゲームパラメータ調整エリア */}
+            {selectedGame && (
+              <>
+                {/* 最大プレイヤー数設定 */}
+                {selectedGame.maxPlayers !== undefined && (
+                  <div className={styles.field}>
+                    <div className={styles.rangeHeader}>
+                      <div className={styles.label}>
+                        最大プレイヤー数: {isMaxPlayersDirty && <span className={styles.dirtyLabel}>(変更あり)</span>}
+                      </div>
+                      <span className={styles.rangeValue}>{maxPlayers}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="10"
+                      className={styles.slider}
+                      value={maxPlayers}
+                      onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                    />
+                  </div>
+                )}
+
+                {/* 手札設定 */}
+                {Object.entries(initialHand).map(([deckId, count]) => (
+                  <div key={`hand-${deckId}`} className={styles.rangeField}>
+                    <div className={styles.rangeHeader}>
+                      <div className={styles.label}>
+                        <strong>Hand: {deckId}</strong>
+                        {initialValues.initialHand[deckId as DeckId] !== count && (
+                          <span className={styles.dirtyLabel}>(変更あり)</span>
+                        )}
+                      </div>
+                      <span className={styles.rangeValue}>{count}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      className={styles.slider}
+                      value={count}
+                      onChange={(e) => {
+                        setInitialHand({
+                          ...initialHand,
+                          [deckId]: Number(e.target.value),
+                        });
+                      }}
+                    />
+                  </div>
+                ))}
+
+                {/* トークン設定 */}
+                {Object.entries(initialTokens).map(([tokenId, count]) => (
+                  <div key={`token-${tokenId}`} className={styles.rangeField}>
+                    <div className={styles.rangeHeader}>
+                      <div className={styles.label}>
+                        <strong>Token: {tokenId}</strong>
+                        {initialValues.initialTokens[tokenId as TokenStoreId] !== count && (
+                          <span className={styles.dirtyLabel}>(変更あり)</span>
+                        )}
+                      </div>
+                      <span className={styles.rangeValue}>{count}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="10"
+                      className={styles.slider}
+                      value={count}
+                      onChange={(e) => {
+                        setInitialTokens({
+                          ...initialTokens,
+                          [tokenId]: Number(e.target.value),
+                        });
+                      }}
+                    />
+                  </div>
+                ))}
+              </>
+            )}
+
+            <hr className={styles.divider} />
+
+            {/* ロジック設定 */}
+            <LogicFactory
+              selectedGame={selectedGame}
+              isSaving={isSaving}
+              onSync={(isDirty, data) => setLogicSync({ isDirty, data })}
+            />
+            <hr className={styles.divider} />
+
+            {/* 保存・反映ボタン */}
+            <button
+              className={styles.saveButton}
+              onClick={handleSave}
+              disabled={
+                !socket.connected ||
+                isSaving ||
+                (!isMaxPlayersDirty &&
+                  !isHandDirty &&
+                  !isTokensDirty &&
+                  !isComponentsDirty &&
+                  !isDraggablesDirty &&
+                  !logicSync.isDirty)
+              }
+            >
+              {isSaving ? '保存中...' : showSuccess ? '完了' : '変更箇所のみ反映'}
+            </button>
+          </section>
         </div>
       </div>
     </>

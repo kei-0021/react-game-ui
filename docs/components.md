@@ -42,6 +42,21 @@
 
 `autoNextTurnOnCardPlay`は`ScoreBoard`のPropsではありません。カードプレイ後の進行を変更する場合は、サーバー側の`GameParam.onCardPlay`など、実際のゲームロジックに設定してください。
 
+## プレイヤーアイコン
+
+ControlPanelの「プレイヤーアイコン」からPNG、JPEG、WebP画像をアップロードできます。元画像は5MBまでで、128×128のPNGに変換してこのブラウザーの`localStorage`へ保存します。未設定または削除後は、スコアボードに名前の頭文字を表示します。プレイ中に開いたControlPanelから変更した場合は、そのルーム内の自分のアイコンもすぐに更新されます。
+
+ルーム参加時に`getStoredPlayerAvatar()`の戻り値を`RoomJoinData.avatarDataUrl`へ渡すと、アイコンがルーム内のプレイヤーへ同期されます。
+
+```tsx
+socket.emit('room:join', {
+  roomId,
+  gameId,
+  playerName,
+  avatarDataUrl: getStoredPlayerAvatar(),
+});
+```
+
 ## Dice
 
 `Dice`はクリック時にサーバーへロールを要求し、結果をルーム内で同期します。`diceId`はサーバーの`GameParam.dice`に登録したダイスのIDと一致させます。面数はコンポーネントPropsではなくサーバー設定で指定します。

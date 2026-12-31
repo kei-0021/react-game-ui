@@ -45,6 +45,7 @@ export const PlayerListItem = React.memo(
   }: PlayerListItemProps) => {
     const isActive = player.id === currentPlayerId;
     const playerColor = (player as any).color || '#aaaaaa';
+    const playerInitial = Array.from(player.name.trim())[0] || '?';
     const isOwner = player.id === myPlayerId;
     const [showPlay] = playCardButton;
 
@@ -102,11 +103,24 @@ export const PlayerListItem = React.memo(
         style={customStyles}
       >
         <div className={playerListItemStyles.playerHeader}>
-          <span className={playerListItemStyles.playerName}>
-            {isActive && 'ᐅ '}
-            {isOwner && '★ ME '}
-            {player.name}
-          </span>
+          <div className={playerListItemStyles.playerIdentity}>
+            <span
+              className={playerListItemStyles.playerAvatar}
+              style={{ backgroundColor: playerColor }}
+              aria-hidden="true"
+            >
+              {player.avatarDataUrl ? (
+                <img className={playerListItemStyles.playerAvatarImage} src={player.avatarDataUrl} alt="" />
+              ) : (
+                playerInitial
+              )}
+            </span>
+            <span className={playerListItemStyles.playerName}>
+              {isActive && 'ᐅ '}
+              {isOwner && '★ ME '}
+              {player.name}
+            </span>
+          </div>
 
           {/* スコア表示 */}
           <div className={playerListItemStyles.scoreArea}>

@@ -55,6 +55,11 @@ export type RoomJoinData = {
   roomId: RoomId;
   gameId: GameId;
   playerName: PlayerId;
+  avatarDataUrl?: string;
+};
+
+export type PlayerAvatarUpdateData = {
+  avatarDataUrl: string | null;
 };
 
 /*

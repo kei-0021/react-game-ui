@@ -20,6 +20,7 @@ import { DeckData } from '@/types/deck.js';
 import { Dice } from '@/types/Dice.js';
 import { TokenData } from '@/types/token.js';
 import { TokenStoreData } from '@/types/tokenStore.js';
+import { isValidPlayerAvatarDataUrl } from '@/utils/player-avatar.js';
 import { server_log } from '../log/logger.js';
 import { generateColorFromId } from './utils.js';
 
@@ -173,13 +174,20 @@ export function createState(roomId: RoomId, param: GameParam): RoomState {
  * @param socketId - 新しくルームに参加するプレイヤーのソケットID
  * @returns 初期化完了済みのプレイヤーオブジェクト
  */
-export function createPlayer(param: GameParam, state: RoomState, playerName: string, socketId: string): Player {
+export function createPlayer(
+  param: GameParam,
+  state: RoomState,
+  playerName: string,
+  socketId: string,
+  avatarDataUrl?: string,
+): Player {
   // プレイヤークラスの初期化
   const playerId = `${state.roomId}_p${state.players.length + 1}`;
   const newPlayer: Player = {
     id: playerId,
     name: playerName?.trim() || `Player ${state.players.length + 1}`,
     color: generateColorFromId(playerId),
+    avatarDataUrl: isValidPlayerAvatarDataUrl(avatarDataUrl) ? avatarDataUrl : undefined,
     socketId: socketId,
     cards: [],
     isHolding: false,
