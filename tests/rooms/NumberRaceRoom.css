@@ -168,6 +168,19 @@
   font-weight: bold;
 }
 
+.numberrace-playfield {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.numberrace-playfield > section {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-inline: auto;
+  border-color: #c9953a;
+  background-color: #1f5942;
+}
+
 .numberrace-room .numberrace-scoreboard {
   margin-top: 20px;
   border-color: #c9953a;

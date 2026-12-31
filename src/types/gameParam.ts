@@ -36,6 +36,7 @@ import type { TokenStoreData } from './tokenStore.js';
  * @param onDeckDraw - デッキからカードを引いた時のカスタムフック。
  * @param onCardPlay - カードプレイ時のカスタムフック。
  * @param onAllPlayersCardHold - 全てのプレイヤーがホールドした時のカスタムフック。
+ * @param holdCardsOnField - ホールドしたカードを解決前に裏向きでプレイフィールドへ置く。
  * @param onTokenMove - 盤面上でトークンを動かした時のカスタムフック。
  * @param onDiceRoll - ダイスを振った時のカスタムフック。
  * @param onNextRound - 次のラウンドへ進んだ時のカスタムフック。
@@ -63,6 +64,7 @@ export type GameParam = {
   onDeckDraw?: (state: RoomState, manager: RoomManager, data: DeckDrawData) => void;
   onCardPlay?: ((state: RoomState, manager: RoomManager, data: CardPlayData) => void | Instruction[]) | Instruction[];
   onAllPlayersCardHold?: (state: RoomState, manager: RoomManager) => void;
+  holdCardsOnField?: boolean;
   onTokenMove?: (state: RoomState, manager: RoomManager, newLocation: any) => void;
   onDiceRoll?: (value: number, manager: RoomManager) => void;
   onNextRound?: (state: RoomState, manager: RoomManager) => void;

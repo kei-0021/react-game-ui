@@ -90,14 +90,27 @@ export function registerDeckListeners(
     const roomManager = new RoomManager(io, param, state);
 
     const player = state.players.find((p) => p.id === playerId);
-    if (player) {
-      state.holdCards[player.id] = state.holdCards[player.id] || {};
-      Object.entries(cardIdsbyDeck).forEach(([deckId, cardIds]) => {
-        const ids = Array.isArray(cardIds) ? cardIds : [cardIds];
-        state.holdCards[player.id][deckId] = ids;
-        roomManager.server_log('card', `${playerId} がカード [${cardIds}] をホールドしました`);
-      });
-      player.isHolding = true;
+    if (!player || player.socketId !== socket.id || player.isHolding) return;
+
+    const heldCardsByDeck: Record<string, string[]> = {};
+    Object.entries(cardIdsbyDeck).forEach(([deckId, cardIds]) => {
+      const ids = Array.isArray(cardIds) ? cardIds : [cardIds];
+      const heldIds = param.holdCardsOnField
+        ? roomManager.holdCardsOnField(player.id, deckId, ids)
+        : ids.filter((cardId) =>
+            player.cards.some((card) => card.id === cardId && card.deckId === deckId && card.ownerId === player.id),
+          );
+      if (heldIds.length === 0) return;
+
+      heldCardsByDeck[deckId] = heldIds;
+      roomManager.server_log('card', `${playerId} がカード [${heldIds}] をホールドしました`);
+    });
+    if (Object.keys(heldCardsByDeck).length === 0) return;
+
+    state.holdCards[player.id] = heldCardsByDeck;
+    player.isHolding = true;
+    if (param.holdCardsOnField) {
+      Object.keys(heldCardsByDeck).forEach((deckId) => roomManager.emitDeckUpdate(deckId));
     }
     roomManager.emitPlayerUpdate();
 

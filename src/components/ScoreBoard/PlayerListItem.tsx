@@ -25,6 +25,7 @@ type PlayerListItemProps = {
   isDebug?: boolean;
   enabled: boolean;
   showCardPreview: boolean;
+  allowCardDrag: boolean;
 };
 
 export const PlayerListItem = React.memo(
@@ -42,6 +43,7 @@ export const PlayerListItem = React.memo(
     isDebug,
     enabled,
     showCardPreview,
+    allowCardDrag,
   }: PlayerListItemProps) => {
     const isActive = player.id === currentPlayerId;
     const playerColor = (player as any).color || '#aaaaaa';
@@ -190,9 +192,9 @@ export const PlayerListItem = React.memo(
               <div
                 key={card.id}
                 // ホールド中、オーナーでない場合、カードプレイボタンがない場合はドラッグ不可
-                draggable={isOwner && !isHeld && enabled}
+                draggable={isOwner && !isHeld && enabled && (showPlay || allowCardDrag)}
                 onDragStart={(e) => {
-                  if (!isOwner || isHeld || !showPlay) return;
+                  if (!isOwner || isHeld || (!showPlay && !allowCardDrag)) return;
                   e.dataTransfer.setData('cardId', card.id);
                   e.dataTransfer.setData('deckId', card.deckId);
                   e.dataTransfer.effectAllowed = 'move';

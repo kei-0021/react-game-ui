@@ -145,6 +145,27 @@ export class DeckManager {
     }
   }
 
+  holdCardsOnField(playerId: PlayerId, deckId: DeckId, cardIds: CardId[]): CardId[] {
+    const player = this.state.players.find((item) => item.id === playerId);
+    if (!player || player.isHolding) return [];
+
+    const heldCardIds: CardId[] = [];
+    cardIds.forEach((cardId) => {
+      const card = this.state.decks[deckId]?.find(
+        (item) => item.id === cardId && item.ownerId === playerId && item.location === 'hand',
+      );
+      if (!card) return;
+
+      player.cards = player.cards.filter((item) => item.id !== cardId);
+      card.location = 'field';
+      card.isFaceUp = false;
+      this.state.playFieldCards[deckId].push(card);
+      heldCardIds.push(cardId);
+    });
+
+    return heldCardIds;
+  }
+
   /**
    * ホールド状態を解除し、カードを出す
    */

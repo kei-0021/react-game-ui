@@ -1,4 +1,5 @@
 // src/server/room-manager.ts
+import type { CardData } from '@/types/card.js';
 import { CardLocation } from '@/types/cardLocation.js';
 import { CardState } from '@/types/cardState.js';
 import {
@@ -77,13 +78,75 @@ export class RoomManager {
    * デッキ更新を通知する
    */
   emitDeckUpdate = (deckId: DeckId) => {
+    const heldCardAliases = this.getHeldCardAliases();
     const updateData: DeckUpdateData = {
       currentDeck: this.state.decks[deckId].filter((c) => c.location === 'deck'),
-      playFieldCards: this.state.playFieldCards[deckId],
+      playFieldCards: this.state.playFieldCards[deckId].map((card) => this.maskHeldCard(deckId, card, heldCardAliases)),
       discardPile: this.state.discardPile[deckId],
     };
     this.io.to(this.state.roomId).emit(`deck:update:${deckId}`, updateData);
   };
+
+  getClientState(): RoomState {
+    const heldCardAliases = this.getHeldCardAliases();
+    if (!heldCardAliases.size) return this.state;
+
+    const mapCards = (deckId: DeckId, cards: CardData[]) =>
+      cards.map((card) => this.maskHeldCard(deckId, card, heldCardAliases));
+
+    return {
+      ...this.state,
+      decks: Object.fromEntries(
+        Object.entries(this.state.decks).map(([deckId, cards]) => [deckId, mapCards(deckId, cards)]),
+      ),
+      playFieldCards: Object.fromEntries(
+        Object.entries(this.state.playFieldCards).map(([deckId, cards]) => [deckId, mapCards(deckId, cards)]),
+      ),
+      holdCards: Object.fromEntries(
+        Object.entries(this.state.holdCards).map(([playerId, cardsByDeck]) => [
+          playerId,
+          Object.fromEntries(
+            Object.entries(cardsByDeck).map(([deckId, cardIds]) => [
+              deckId,
+              cardIds.map((cardId) => heldCardAliases.get(`${deckId}:${cardId}`) ?? cardId),
+            ]),
+          ),
+        ]),
+      ),
+    };
+  }
+
+  private getHeldCardAliases(): Map<string, CardId> {
+    const aliases = new Map<string, CardId>();
+    if (!this.param.holdCardsOnField) return aliases;
+
+    Object.entries(this.state.holdCards).forEach(([playerId, cardsByDeck]) => {
+      Object.entries(cardsByDeck).forEach(([deckId, cardIds]) => {
+        cardIds.forEach((cardId, index) => {
+          aliases.set(`${deckId}:${cardId}`, `__held_${playerId}_${deckId}_${index}`);
+        });
+      });
+    });
+
+    return aliases;
+  }
+
+  private maskHeldCard(deckId: DeckId, card: CardData, aliases: Map<string, CardId>): CardData {
+    const alias = aliases.get(`${deckId}:${card.id}`);
+    if (!alias || card.isFaceUp) return card;
+
+    return {
+      ...card,
+      id: alias,
+      name: '',
+      description: undefined,
+      frontImage: undefined,
+      backImage: undefined,
+      backColor: '#000000',
+      freeShape: undefined,
+      onPlay: undefined,
+    };
+  }
 
   /**
    * トークン置き場更新を通知する
@@ -166,6 +229,11 @@ export class RoomManager {
     deckManager.playCard(data, this);
     this.emitDeckUpdate(data.deckId);
     this.emitPlayerUpdate();
+  }
+
+  holdCardsOnField(playerId: PlayerId, deckId: DeckId, cardIds: CardId[]): CardId[] {
+    const deckManager = new DeckManager(this.param, this.state);
+    return deckManager.holdCardsOnField(playerId, deckId, cardIds);
   }
 
   /**

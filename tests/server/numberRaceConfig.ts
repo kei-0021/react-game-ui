@@ -24,6 +24,7 @@ export const numberRaceConfig: RoomConfig = {
       gameId: 'numberrace',
       gameIcon: '🔢',
       maxPlayers: 4,
+      holdCardsOnField: true,
       initialHand: { numberDeck: 3 },
       initialDecks: [
         {

@@ -14,6 +14,7 @@ type ScoreBoardProps = {
   players: Player[];
   className?: string;
   showCardPreview?: boolean;
+  allowCardDrag?: boolean;
   currentPlayerId?: PlayerId | null;
   myPlayerId: PlayerId | null;
   playCardLimit?: number;
@@ -57,6 +58,7 @@ export function ScoreBoard({
   players,
   className,
   showCardPreview = true,
+  allowCardDrag = false,
   playCardLimit,
   playCardButton = [true, true],
   holdButton = [false, true],
@@ -175,6 +177,7 @@ export function ScoreBoard({
             isDebug={isDebug}
             enabled={enabled}
             showCardPreview={showCardPreview}
+            allowCardDrag={allowCardDrag}
           />
         ))}
       </ul>

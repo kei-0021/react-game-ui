@@ -3,6 +3,7 @@
 import { Player } from '@/types/player.js';
 import {
   CardFlipData,
+  CardHoldData,
   CardMoveFromFieldData,
   CardMoveOnFieldData,
   CardPlayData,
@@ -36,6 +37,10 @@ type PlayFieldProps = {
   players: Player[];
   myPlayerId: PlayerId | null;
   layoutMode?: 'grid' | 'free';
+  dropAction?: 'play' | 'hold';
+  cardImageMap?: Record<string, string>;
+  cardBackImage?: string;
+  showCardPreview?: boolean;
   backgroundImage?: string;
   zIndex?: number;
   size?: { width: number; height: number };
@@ -68,6 +73,10 @@ export function PlayField({
   players,
   myPlayerId,
   layoutMode = 'free',
+  dropAction = 'play',
+  cardImageMap,
+  cardBackImage,
+  showCardPreview = true,
   backgroundImage,
   zIndex = 100,
   size = { width: 90, height: 120 },
@@ -107,6 +116,8 @@ export function PlayField({
       // データ構造の不一致を防ぐため、zIndexを確実に数値として保持させる
       const synchronizedCards = incomingCards.map((c) => ({
         ...c,
+        frontImage: c.frontImage ?? cardImageMap?.[c.name],
+        backImage: c.backImage ?? cardBackImage,
         zIndex: c.zIndex !== undefined ? Number(c.zIndex) : 0,
       }));
 
@@ -121,7 +132,7 @@ export function PlayField({
     return () => {
       socket.off(`deck:update:${deckId}`);
     };
-  }, [socket, deckId]);
+  }, [socket, deckId, cardImageMap, cardBackImage]);
 
   // propsのzIndexが変わったら同期
   React.useEffect(() => {
@@ -218,6 +229,15 @@ export function PlayField({
     const droppedDeckId = e.dataTransfer.getData('deckId');
     if (!droppedCardId || !droppedDeckId) return;
 
+    if (dropAction === 'hold') {
+      socket.emit('card:hold', {
+        roomId,
+        playerId: myPlayerId,
+        cardIdsbyDeck: { [droppedDeckId]: [droppedCardId] },
+      } as CardHoldData);
+      return;
+    }
+
     const rect = containerRef.current.getBoundingClientRect();
 
     let x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -282,6 +302,7 @@ export function PlayField({
       >
         {playedCards.map((card) => {
           const owner = players.find((p) => p.id === card.ownerId);
+          const ownerInitial = Array.from(owner?.name.trim() ?? '')[0] || '?';
           const isDragging = activeDraggingId === card.id;
           const isActuallyFreeShape = !!(card.freeShape && card.frontImage);
 
@@ -308,6 +329,7 @@ export function PlayField({
 
           return (
             <div
+              key={card.id}
               style={
                 {
                   '--owner-color': owner?.color || '#aaaaaa',
@@ -324,7 +346,6 @@ export function PlayField({
               }
             >
               <Card
-                key={card.id}
                 card={card}
                 style={{ background: 'transparent' }}
                 isActuallyFreeShape={isActuallyFreeShape}
@@ -334,14 +355,18 @@ export function PlayField({
                 onDragStart={(e) => e.preventDefault()}
                 isDraggable={false}
                 size={size}
-                showPreview={true}
-                onContextMenu={(e) => handleContextMenu(e, card)}
+                showPreview={showCardPreview}
+                onContextMenu={dropAction === 'hold' && !card.isFaceUp ? undefined : (e) => handleContextMenu(e, card)}
               />
 
               {/* オーナーバッジ */}
               {card.ownerId && (
                 <div className={playFieldStyles.rgPlayFieldOwnerBadge} title={`所有者: ${owner?.name || '不明'}`}>
-                  {owner?.name?.[0] || '?'}
+                  {owner?.avatarDataUrl ? (
+                    <img src={owner.avatarDataUrl} alt="" className={playFieldStyles.rgPlayFieldOwnerAvatar} />
+                  ) : (
+                    ownerInitial
+                  )}
                 </div>
               )}
 

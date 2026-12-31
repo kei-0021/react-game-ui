@@ -7,6 +7,7 @@ import {
   getStoredPlayerAvatar,
   Player,
   PlayerId,
+  PlayField,
   RoomJoinData,
   ScoreBoard,
   useSocket,
@@ -186,6 +187,24 @@ export function NumberRaceRoom() {
           {roundSummary}
         </p>
       )}
+      <div className="numberrace-playfield">
+        <PlayField
+          socket={socket}
+          roomId={roomId}
+          deckId="numberDeck"
+          title="提出カード"
+          players={players}
+          myPlayerId={myPlayerId as PlayerId | null}
+          layoutMode="grid"
+          dropAction="hold"
+          cardImageMap={NUMBER_CARD_IMAGES}
+          cardBackImage={NUMBER_CARD_BACK_IMAGE}
+          showCardPreview={false}
+          size={{ width: 72, height: 96 }}
+          width={900}
+          height={340}
+        />
+      </div>
       {gameResult && (
         <section className="game-result" aria-live="polite">
           <h2>{gameResult.winners.length > 1 ? '引き分け' : 'ゲーム終了'}</h2>
@@ -205,6 +224,7 @@ export function NumberRaceRoom() {
         roomId={roomId}
         players={players}
         showCardPreview={false}
+        allowCardDrag
         currentPlayerId={null}
         myPlayerId={myPlayerId}
         playCardButton={[false, false]}

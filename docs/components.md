@@ -28,6 +28,7 @@
 任意の`className`を渡すと、外側のコンテナにアプリ固有のスタイルを適用できます。
 `holdButtonText`を指定すると、ホールド操作ボタンのラベルを変更できます。
 `showCardPreview`を`false`にすると、カードにホバーしたときの拡大プレビューを無効にできます（既定値は`true`です）。
+`allowCardDrag`を指定すると、プレイボタンを表示せずに自分のカードをドラッグ可能にできます。ドロップ先の`PlayField`は`dropAction="hold"`を指定すると、カードを通常プレイではなくホールドとして送信します。
 
 ```tsx
 <ScoreBoard
@@ -39,6 +40,10 @@
   playCardLimit={2}
 />
 ```
+
+`PlayField`の`dropAction`は既定で`"play"`です。`"hold"`にすると、ScoreBoardからドロップされたカードを伏せ提出として扱います。
+`cardImageMap`はカード名ごとの表面画像、`cardBackImage`は裏向きカードの共通画像を指定します。`GameParam.holdCardsOnField`を有効にすると、ホールドしたカードを全員の提出前に裏向きでフィールドへ置き、解決時に公開できます。裏向き提出カードの同期データはカード名・ID・表面画像を伏せます。
+`showCardPreview`を`false`にすると、PlayField上のカードにホバーしたときの拡大プレビューを無効にできます（既定値は`true`です）。
 
 `autoNextTurnOnCardPlay`は`ScoreBoard`のPropsではありません。カードプレイ後の進行を変更する場合は、サーバー側の`GameParam.onCardPlay`など、実際のゲームロジックに設定してください。
 

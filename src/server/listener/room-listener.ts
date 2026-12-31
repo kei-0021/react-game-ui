@@ -49,7 +49,7 @@ export function registerRoomListeners(
 
     // コンポーネント情報を伝える
     socket.emit('game:component', {
-      state: state,
+      state: new RoomManager(io, param, state).getClientState(),
       components: param.components,
     } as GameComponentData);
 
