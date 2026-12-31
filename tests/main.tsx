@@ -1,7 +1,7 @@
 // main.js
 import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LobbyRoom } from './rooms/LobbyRoom.js';
 
 /**
@@ -69,8 +69,7 @@ function App() {
         {routes.map(({ path, Component, key }) => (
           <Route key={key} path={path} element={<Component />} />
         ))}
-        {/* 削除されたページに居座った時用のフォールバック（任意） */}
-        <Route path="*" element={<LobbyRoom />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
