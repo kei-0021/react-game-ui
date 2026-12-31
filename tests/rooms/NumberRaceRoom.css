@@ -198,6 +198,43 @@
   font-weight: bold;
 }
 
+.winner-bonus-setting {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 12px;
+  gap: 8px;
+  color: #f7eccd;
+  font-weight: bold;
+}
+
+.winner-bonus-setting input {
+  box-sizing: border-box;
+  width: 84px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #c9953a;
+  border-radius: 3px;
+  background: #fffaf0;
+  color: #243328;
+  font: inherit;
+}
+
+.winner-bonus-setting button {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid #e6be65;
+  border-radius: 3px;
+  background: #123a30;
+  color: #f7eccd;
+  font: inherit;
+  cursor: pointer;
+}
+
+.winner-bonus-setting button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 @media (max-width: 560px) {
   .numberrace-join-form {
     padding: 22px;
@@ -210,5 +247,10 @@
   .numberrace-room-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .winner-bonus-setting {
+    flex-wrap: wrap;
+    margin: 0 0 12px;
   }
 }

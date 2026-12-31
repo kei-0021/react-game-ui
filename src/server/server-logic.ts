@@ -109,7 +109,7 @@ export function initGameServer(io: Server, options: GameServerOptions, activeRoo
     });
 
     // --- カスタムイベント ---
-    const customEvents = options.customEvents ? options.customEvents() : {};
+    const customEvents = options.customEvents ? options.customEvents(activeRooms) : {};
     for (const [event, handler] of Object.entries(customEvents)) {
       socket.on(event, (data) => {
         try {

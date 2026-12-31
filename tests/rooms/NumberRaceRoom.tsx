@@ -42,6 +42,8 @@ export function NumberRaceRoom() {
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [currentRound, setCurrentRound] = useState<number>(1);
+  const [winnerBonus, setWinnerBonus] = useState<number>(5);
+  const [winnerBonusDraft, setWinnerBonusDraft] = useState('5');
   const [roundSummary, setRoundSummary] = useState<string>('');
   const [gameResult, setGameResult] = useState<{ winners: string[]; scores: { name: string; score: number }[] } | null>(
     null,
@@ -73,6 +75,7 @@ export function NumberRaceRoom() {
       setHasJoined(true);
       setIsJoining(false);
       socket.emit('client:ready', roomId);
+      socket.emit('numberrace:bonus:get', { roomId });
     };
 
     const handlePlayersUpdate = (updatedPlayers: Player[]) => {
@@ -100,11 +103,18 @@ export function NumberRaceRoom() {
       setGameResult(result);
     };
 
+    const handleWinnerBonusUpdate = (data: { roomId: string; bonusPoints: number }) => {
+      if (data.roomId !== roomId || !Number.isSafeInteger(data.bonusPoints) || data.bonusPoints < 0) return;
+      setWinnerBonus(data.bonusPoints);
+      setWinnerBonusDraft(String(data.bonusPoints));
+    };
+
     socket.on('client:ready-to-sync', onClientReady);
     socket.on('players:update', handlePlayersUpdate);
     socket.on('game:turn', handleGameTurn);
     socket.on('system:message', handleSystemMessage);
     socket.on('game:end', handleGameEnd);
+    socket.on('numberrace:bonus:update', handleWinnerBonusUpdate);
 
     return () => {
       socket.off('client:ready-to-sync', onClientReady);
@@ -112,8 +122,20 @@ export function NumberRaceRoom() {
       socket.off('game:turn', handleGameTurn);
       socket.off('system:message', handleSystemMessage);
       socket.off('game:end', handleGameEnd);
+      socket.off('numberrace:bonus:update', handleWinnerBonusUpdate);
     };
   }, [socket, roomId]);
+
+  const isWinnerBonusLocked = !!gameResult || players.some((player) => player.isHolding);
+  const parsedWinnerBonus = Number(winnerBonusDraft);
+  const canSaveWinnerBonus =
+    winnerBonusDraft.trim() !== '' && Number.isSafeInteger(parsedWinnerBonus) && parsedWinnerBonus >= 0;
+
+  const handleWinnerBonusSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!roomId || !canSaveWinnerBonus || isWinnerBonusLocked) return;
+    socket!.emit('numberrace:bonus:set', { roomId, bonusPoints: parsedWinnerBonus });
+  };
 
   if (!roomId) return <p>⚠️ ルームIDがURLから取得できません</p>;
   if (!socket) return <p>サーバーに接続中...</p>;
@@ -170,11 +192,31 @@ export function NumberRaceRoom() {
         <p>山札は1〜10の数字カードが各3枚、計30枚です。各プレイヤーに3枚配られます。</p>
         <p>毎ラウンド、手札から1枚を選んで伏せて提出してください。</p>
         <p>
-          全員が提出すると同時に公開。数字 × ラウンド数が得点になり、単独首位は5点ボーナス、同値首位はボーナスなしです。
+          全員が提出すると同時に公開。数字 × ラウンド数が得点になり、単独首位は{winnerBonus}
+          点ボーナス、同値首位はボーナスなしです。
         </p>
         <p>3ラウンド終了時に合計得点が最も高い人の勝ちです。自分の手札は自分だけに見えます。</p>
       </details>
       <div className="round-display">ラウンド {currentRound} / 3</div>
+      <form className="winner-bonus-setting" onSubmit={handleWinnerBonusSubmit}>
+        <label htmlFor="numberrace-winner-bonus">単独首位ボーナス</label>
+        <input
+          id="numberrace-winner-bonus"
+          type="number"
+          min="0"
+          step="1"
+          value={winnerBonusDraft}
+          onChange={(event) => setWinnerBonusDraft(event.target.value)}
+          disabled={isWinnerBonusLocked}
+        />
+        <span>点</span>
+        <button
+          type="submit"
+          disabled={isWinnerBonusLocked || !canSaveWinnerBonus || parsedWinnerBonus === winnerBonus}
+        >
+          適用
+        </button>
+      </form>
       {players.length < 2 && <p className="game-status">対戦開始には、もう1人の参加が必要です。</p>}
       {players.length >= 2 && !gameResult && (
         <p className="game-status">

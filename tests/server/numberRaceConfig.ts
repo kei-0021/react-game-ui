@@ -2,6 +2,7 @@
 
 import { CardData, GameParam } from 'react-game-ui';
 import { RoomConfig, SetupHelper } from 'react-game-ui/server-io-utils';
+import { getNumberRaceWinnerBonus } from '../data/numberRaceSettings.js';
 
 export const numberRaceConfig: RoomConfig = {
   gameId: 'numberrace',
@@ -50,7 +51,7 @@ export const numberRaceConfig: RoomConfig = {
         const highestCount = plays.filter((play) => play.value === highestValue).length;
 
         const results = plays.map(({ player, card, value }) => {
-          const bonus = value === highestValue && highestCount === 1 ? 5 : 0;
+          const bonus = value === highestValue && highestCount === 1 ? getNumberRaceWinnerBonus(state.roomId) : 0;
           const points = value * round + bonus;
           manager.addScore(player.id, points);
           return `${player.name}: ${card?.name ?? '-'} × ${round} + ${bonus} = ${points}点`;
