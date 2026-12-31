@@ -132,7 +132,7 @@ export const ${pascalName}Config: RoomConfig = {
 
   // --- Room Component Template ---
   const roomTemplate = `import { DropContainer } from '@/gui/DropContainer';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   ComponentInfo,
   GameParam,
@@ -147,6 +147,7 @@ import {
   Deck,
   DynamicComponent,
   getStoredPlayerAvatar,
+  getStoredPlayerName,
   PlayField,
   RemoteCursor,
   ScoreBoard,
@@ -171,9 +172,10 @@ export function ${pascalName}Room() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // --- 参加・プレイヤー状態 ---
-  const [userName, setUserName] = useState<string>('');
+  const [userName] = useState(() => getStoredPlayerName());
   const [isJoining, setIsJoining] = useState<boolean>(false);
   const [hasJoined, setHasJoined] = useState<boolean>(false);
+  const joinAttemptRef = useRef<string | null>(null);
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
 
@@ -200,18 +202,6 @@ export function ${pascalName}Room() {
     handleResize();
     return () => window.removeEventListener('resize', handleResize);
   }, []);
-
-  // 入場処理
-  const handleJoinRoom = useCallback(() => {
-    if (!socket || userName.trim() === '' || isJoining) return;
-    setIsJoining(true);
-    socket.emit('room:join', {
-      roomId,
-      gameId: "${lowerName}",
-      playerName: userName.trim(),
-      avatarDataUrl: getStoredPlayerAvatar(),
-    } as RoomJoinData);
-  }, [socket, roomId, userName, isJoining]);
 
   // Socket.IO イベントリスナー
   useEffect(() => {
@@ -249,6 +239,17 @@ export function ${pascalName}Room() {
     socket.on('game:component', handleGameComponent);
     socket.on('lobby:game-list', handleGameList);
 
+    if (roomId && userName.trim() && joinAttemptRef.current !== roomId) {
+      joinAttemptRef.current = roomId;
+      setIsJoining(true);
+      socket.emit('room:join', {
+        roomId,
+        gameId: "${lowerName}",
+        playerName: userName.trim(),
+        avatarDataUrl: getStoredPlayerAvatar(),
+      } as RoomJoinData);
+    }
+
     return () => {
       socket.off('client:ready-to-sync', onClientReady);
       socket.off('players:update', handlePlayersUpdate);
@@ -256,7 +257,7 @@ export function ${pascalName}Room() {
       socket.off('game:component', handleGameComponent);
       socket.off('lobby:game-list', handleGameList);
     };
-  }, [socket, roomId]);
+  }, [socket, roomId, userName]);
 
   if (!roomId) return null;
 
@@ -265,22 +266,11 @@ export function ${pascalName}Room() {
     return (
       <div className={styles.joinScreen}>
         <div style={{ textAlign: 'center' }}>
-          <h2>${gameName} 入場</h2>
-          <input
-            type="text"
-            autoFocus
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            placeholder="お名前"
-            onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
-            style={{ padding: '8px', borderRadius: '4px', border: 'none', color: '#000' }}
-          />
           <button
-            onClick={handleJoinRoom}
-            disabled={isJoining}
+            onClick={() => navigate('/')}
             style={{ marginLeft: '8px', padding: '8px 16px', cursor: 'pointer' }}
           >
-            {isJoining ? '入場中' : '入場'}
+            {userName.trim() ? (isJoining ? '入室中...' : '接続に失敗しました。ロビーへ戻る') : 'プレイヤー名をコンパネで設定してください'}
           </button>
         </div>
       </div>

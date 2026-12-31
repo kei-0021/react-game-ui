@@ -9,6 +9,7 @@ import {
   Deck,
   GameTurnUpdateData,
   getStoredPlayerAvatar,
+  getStoredPlayerName,
   GridBoard,
   Player,
   PlayerId,
@@ -57,9 +58,10 @@ export function DeepAbyssRoom() {
     visible: false,
   });
 
-  const [userName, setUserName] = useState<string>('');
+  const [userName] = useState(() => getStoredPlayerName());
   const [isJoining, setIsJoining] = useState<boolean>(false);
   const [hasJoined, setHasJoined] = useState<boolean>(false);
+  const joinAttemptRef = useRef<string | null>(null);
 
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -82,17 +84,6 @@ export function DeepAbyssRoom() {
   }, []);
 
   const GAME_PRESET_ID = 'deepabyss';
-
-  const handleJoinRoom = useCallback(() => {
-    if (!socket || !roomId || userName.trim() === '' || isJoining) return;
-    setIsJoining(true);
-    socket.emit('room:join', {
-      roomId,
-      gameId: GAME_PRESET_ID,
-      playerName: userName.trim(),
-      avatarDataUrl: getStoredPlayerAvatar(),
-    } as RoomJoinData);
-  }, [socket, roomId, userName, isJoining]);
 
   useEffect(() => {
     if (!socket || !roomId) return;
@@ -127,6 +118,17 @@ export function DeepAbyssRoom() {
     socket.on('client:show-popup', handleShowPopup);
     socket.on('game:end', handleGameEnd);
 
+    if (userName.trim() && joinAttemptRef.current !== roomId) {
+      joinAttemptRef.current = roomId;
+      setIsJoining(true);
+      socket.emit('room:join', {
+        roomId,
+        gameId: GAME_PRESET_ID,
+        playerName: userName.trim(),
+        avatarDataUrl: getStoredPlayerAvatar(),
+      } as RoomJoinData);
+    }
+
     return () => {
       socket.off('client:ready-to-sync', onClientReady);
       socket.off('players:update', handlePlayersUpdate);
@@ -134,7 +136,7 @@ export function DeepAbyssRoom() {
       socket.off('client:show-popup', handleShowPopup);
       socket.off('game:end', handleGameEnd);
     };
-  }, [socket, roomId, showPopup]);
+  }, [socket, roomId, showPopup, userName]);
 
   if (!roomId) return <div className="room-container">Room ID Not Found</div>;
   if (!socket) return <div className="room-container">Connecting...</div>;
@@ -143,18 +145,15 @@ export function DeepAbyssRoom() {
     return (
       <div className="room-container">
         <div className="join-form-wrapper">
-          <h2 className="deepsea-title-center">ルーム参加</h2>
-          <input
-            className="join-form-input"
-            type="text"
-            placeholder="名前を入力"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleJoinRoom()}
-            autoFocus={true}
-          />
-          <button className="join-form-button" onClick={handleJoinRoom} disabled={!userName.trim() || isJoining}>
-            {isJoining ? '参加中...' : 'ルームに参加'}
+          <p>
+            {userName.trim()
+              ? isJoining
+                ? 'ルームに参加しています...'
+                : 'ルームに接続できませんでした。'
+              : 'プレイヤー名が未設定です。'}
+          </p>
+          <button className="join-form-button" onClick={() => navigate('/')}>
+            ロビーへ戻る
           </button>
         </div>
       </div>

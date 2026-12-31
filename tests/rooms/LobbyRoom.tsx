@@ -1,6 +1,6 @@
 // tests/rooms/LobbyRoom.tsx
 import { useEffect, useRef, useState } from 'react';
-import { ControlPanel, GameParam, LobbyGameList, LobbyRoomList, RoomMeta } from 'react-game-ui';
+import { ControlPanel, GameParam, getStoredPlayerName, LobbyGameList, LobbyRoomList, RoomMeta } from 'react-game-ui';
 import { useNavigate } from 'react-router-dom';
 import io, { Socket } from 'socket.io-client';
 import './LobbyRoom.css';
@@ -18,6 +18,7 @@ export function LobbyRoom() {
   const [isLoading, setIsLoading] = useState(true);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [playerName, setPlayerName] = useState(() => getStoredPlayerName());
   const navigate = useNavigate();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,12 +65,13 @@ export function LobbyRoom() {
 
   // 既存ルームに参加
   const handleJoinRoom = (room: RoomMeta) => {
-    if (!room.id.trim()) return;
+    if (!playerName.trim() || !room.id.trim()) return;
     navigate(`/${room.gameId || 'unknown'}/${room.id.trim()}`);
   };
 
   // 新しいルームを作成
   const handleCreateRoom = (gameId: string) => {
+    if (!playerName.trim()) return;
     const newRoomId = Math.random().toString(36).substring(2, 8);
     navigate(`/${gameId}/${newRoomId}`);
   };
@@ -94,6 +96,9 @@ export function LobbyRoom() {
       )}
 
       <h1 className="lobby-title">🎲 ゲームロビー 🤝</h1>
+      {!playerName.trim() && (
+        <p className="status-message">コンパネでプレイヤー名を設定するとルームを作成・参加できます。</p>
+      )}
 
       <div className="section create-room-section">
         <h2 className="section-title">新しいゲームを始める</h2>
@@ -103,7 +108,7 @@ export function LobbyRoom() {
               key={GameParam.gameId}
               onClick={() => handleCreateRoom(GameParam.gameId)}
               className={`button primary-button`}
-              disabled={!socket?.connected}
+              disabled={!socket?.connected || !playerName.trim()}
             >
               {GameParam.gameIcon} {getGameDisplayName(GameParam.gameId)}
             </button>
@@ -124,9 +129,16 @@ export function LobbyRoom() {
               <li
                 key={room.id}
                 className={`room-item ${
-                  room.maxPlayers && room.playerCount >= room.maxPlayers ? 'room-item-full' : 'room-item-available'
+                  room.maxPlayers && room.playerCount >= room.maxPlayers
+                    ? 'room-item-full'
+                    : !playerName.trim()
+                      ? 'room-item-name-required'
+                      : 'room-item-available'
                 }`}
-                onClick={() => (!room.maxPlayers || room.playerCount < room.maxPlayers) && handleJoinRoom(room)}
+                aria-disabled={!playerName.trim() || (!!room.maxPlayers && room.playerCount >= room.maxPlayers)}
+                onClick={() =>
+                  playerName.trim() && (!room.maxPlayers || room.playerCount < room.maxPlayers) && handleJoinRoom(room)
+                }
               >
                 <div className="room-info">
                   <p className="room-game-name">【{getGameDisplayName(room.gameId || 'UNKNOWN', true)}】</p>
@@ -156,6 +168,8 @@ export function LobbyRoom() {
             isOpen={isPanelOpen}
             onToggle={() => setIsPanelOpen(!isPanelOpen)}
             containerRef={containerRef}
+            playerName={playerName}
+            onPlayerNameChange={setPlayerName}
           />
         ) : null}
       </div>

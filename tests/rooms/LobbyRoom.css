@@ -15,32 +15,32 @@
 
 /* ページ全体のスタイル */
 body {
+  margin: 0;
+  padding: 0;
   background-color: var(--color-background-deep);
   color: var(--color-text-light);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  margin: 0;
-  padding: 0;
 }
 
 /* ロビーコンテナ */
 .lobby-container {
-  padding: 24px;
   max-width: 512px; /* max-w-lg */
   margin: 32px auto; /* mx-auto */
+  padding: 24px;
+  border-radius: 12px; /* rounded-xl */
   background-color: var(--color-background-dark); /* bg-gray-900 */
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.5),
     0 0 50px var(--color-cyan-accent) inset; /* 深海の光のようなシャドウ */
-  border-radius: 12px; /* rounded-xl */
 }
 
 /* ヘッダータイトル */
 .lobby-title {
-  font-size: 30px; /* text-3xl */
-  font-weight: 700; /* font-bold */
-  text-align: center;
   margin-bottom: 24px;
   color: var(--color-cyan-accent); /* text-cyan-400 */
+  font-weight: 700; /* font-bold */
+  font-size: 30px; /* text-3xl */
+  text-align: center;
   text-shadow: 0 0 5px var(--color-cyan-accent); /* ネオン効果 */
 }
 
@@ -48,9 +48,9 @@ body {
 .section {
   margin-bottom: 24px;
   padding: 16px;
-  background-color: var(--color-background-dark); /* bg-gray-800 */
-  border-radius: 8px; /* rounded-lg */
   border: 1px solid #1f3a93; /* 深い青の境界線 */
+  border-radius: 8px; /* rounded-lg */
+  background-color: var(--color-background-dark); /* bg-gray-800 */
 }
 
 .create-room-section {
@@ -60,9 +60,9 @@ body {
 
 /* セクションタイトル */
 .section-title {
-  font-size: 20px; /* text-xl */
-  font-weight: 600; /* font-semibold */
   margin-bottom: 12px;
+  font-weight: 600; /* font-semibold */
+  font-size: 20px; /* text-xl */
 }
 
 .list-header {
@@ -72,11 +72,11 @@ body {
 /* 入力フィールド */
 .input-field {
   width: 100%;
-  padding: 8px 12px;
   margin-bottom: 12px;
-  background-color: #121f6a; /* bg-gray-700よりも少し深い青 */
+  padding: 8px 12px;
   border: 1px solid #283593; /* border-gray-600 */
   border-radius: 6px;
+  background-color: #121f6a; /* bg-gray-700よりも少し深い青 */
   color: var(--color-text-light);
   transition: border-color 0.2s;
 }
@@ -84,28 +84,28 @@ body {
   color: var(--color-text-secondary); /* placeholder-gray-400 */
 }
 .input-field:focus {
-  outline: none;
   border-color: var(--color-cyan-accent); /* focus:border-cyan-400 */
+  outline: none;
 }
 
 /* ボタンの共通スタイル */
 .button {
   width: 100%;
   padding: 8px 16px;
+  border: none;
   border-radius: 6px;
-  font-weight: 700;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  color: var(--color-text-light);
+  font-weight: 700;
+  cursor: pointer;
   transition:
     background-color 0.2s,
     transform 0.1s;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text-light);
 }
 .button:disabled {
-  opacity: 0.5;
   cursor: not-allowed;
   filter: saturate(0.5);
+  opacity: 0.5;
 }
 .button:not(:disabled):active {
   transform: translateY(1px);
@@ -130,10 +130,10 @@ body {
 
 /* ステータスメッセージ */
 .status-message {
-  color: var(--color-text-secondary); /* text-gray-400 */
-  text-align: center;
-  font-size: 14px;
   margin-top: 8px;
+  color: var(--color-text-secondary); /* text-gray-400 */
+  font-size: 14px;
+  text-align: center;
 }
 .status-message.loading {
   color: var(--color-yellow-status); /* text-yellow-500 */
@@ -141,26 +141,26 @@ body {
 
 /* ルームリスト */
 .room-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
   gap: 12px; /* space-y-3 */
+  list-style: none;
 }
 
 /* ルームアイテム */
 .room-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   padding: 12px;
   border-radius: 6px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
   transition:
     background-color 0.2s,
     opacity 0.2s;
-  cursor: pointer;
 }
 
 /* 参加可能なルーム */
@@ -174,8 +174,14 @@ body {
 /* 満室のルーム */
 .room-item-full {
   background-color: var(--color-red-full); /* bg-red-900 */
-  opacity: 0.5;
   cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.room-item-name-required {
+  background-color: var(--color-background-mid);
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* ルーム情報 */
@@ -184,13 +190,13 @@ body {
 }
 
 .room-name {
-  font-size: 16px; /* text-lg */
   font-weight: 500;
+  font-size: 16px; /* text-lg */
 }
 
 .room-id {
-  font-size: 14px; /* text-sm */
   color: var(--color-text-secondary);
+  font-size: 14px; /* text-sm */
 }
 
 /* ルームのステータス（人数、作成時刻） */
@@ -199,9 +205,9 @@ body {
 }
 
 .player-count {
-  font-size: 14px; /* text-sm */
-  font-weight: 700; /* font-bold */
   display: block; /* 縦に並べるためにブロック要素に */
+  font-weight: 700; /* font-bold */
+  font-size: 14px; /* text-sm */
 }
 
 /* 人数OK */
@@ -215,6 +221,6 @@ body {
 }
 
 .created-at {
-  font-size: 12px; /* text-xs */
   color: #4a629b; /* text-gray-500 */
+  font-size: 12px; /* text-xs */
 }

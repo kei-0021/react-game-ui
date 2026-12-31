@@ -4,6 +4,7 @@ import { ComponentInfo } from '@/types/component.js';
 import { Instruction } from '@/types/instruction.js';
 import { GameParamUpdateData, PlayerAvatarUpdateData } from '@/types/socketData.js';
 import { clearStoredPlayerAvatar, getStoredPlayerAvatar, storePlayerAvatar } from '@/utils/player-avatar.js';
+import { getStoredPlayerName, MAX_PLAYER_NAME_LENGTH, storePlayerName } from '@/utils/player-name.js';
 import { useEffect, useId, useMemo, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import type { Socket } from 'socket.io-client';
 import { ComponentFactory } from './ComponentFactory.js';
@@ -35,18 +36,25 @@ export const ControlPanel = ({
   containerRef,
   isOpen,
   onToggle,
+  playerName,
+  onPlayerNameChange,
 }: {
   socket: Socket;
   GameParam: GameParam[];
   containerRef: React.RefObject<HTMLElement | null>;
   isOpen: boolean;
   onToggle: () => void;
+  playerName?: string;
+  onPlayerNameChange?: (playerName: string) => void;
 }) => {
   const [selectedGameId, setSelectedGameId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<ControlPanelTab>('player');
   const [avatarDataUrl, setAvatarDataUrl] = useState<string>(() => getStoredPlayerAvatar() ?? '');
   const [avatarError, setAvatarError] = useState('');
+  const [localPlayerName, setLocalPlayerName] = useState(() => getStoredPlayerName());
+  const [playerNameError, setPlayerNameError] = useState('');
   const controlPanelId = useId();
+  const currentPlayerName = playerName ?? localPlayerName;
 
   // 各種パラメータの状態
   const [maxPlayers, setMaxPlayers] = useState(1);
@@ -152,6 +160,17 @@ export const ControlPanel = ({
     setAvatarDataUrl('');
     setAvatarError('');
     socket.emit('player:avatar:update', { avatarDataUrl: null } as PlayerAvatarUpdateData);
+  };
+
+  const handlePlayerNameChange = (nextName: string) => {
+    setLocalPlayerName(nextName);
+    if (!storePlayerName(nextName)) {
+      setPlayerNameError('プレイヤー名を保存できませんでした。');
+      return;
+    }
+
+    setPlayerNameError('');
+    onPlayerNameChange?.(nextName.slice(0, MAX_PLAYER_NAME_LENGTH).trim());
   };
 
   /** 変更検知フラグ（Dirtyチェック） */
@@ -334,6 +353,25 @@ export const ControlPanel = ({
             aria-labelledby={`${controlPanelId}-tab-player`}
             hidden={activeTab !== 'player'}
           >
+            <section className={styles.playerNameSection} aria-labelledby={`${controlPanelId}-player-name-title`}>
+              <h4 id={`${controlPanelId}-player-name-title`} className={styles.avatarTitle}>
+                プレイヤー名
+              </h4>
+              <input
+                id={`${controlPanelId}-player-name`}
+                className={styles.playerNameInput}
+                type="text"
+                value={currentPlayerName}
+                maxLength={MAX_PLAYER_NAME_LENGTH}
+                autoComplete="nickname"
+                onChange={(event) => handlePlayerNameChange(event.target.value)}
+              />
+              {playerNameError && (
+                <p className={styles.avatarError} role="alert">
+                  {playerNameError}
+                </p>
+              )}
+            </section>
             <section className={styles.avatarSection} aria-labelledby={`${controlPanelId}-avatar-title`}>
               <h4 id={`${controlPanelId}-avatar-title`} className={styles.avatarTitle}>
                 プレイヤーアイコン

@@ -43,6 +43,7 @@ export { Phase } from './types/phase.js';
 /* @ts-ignore */
 export { useSocket } from './hooks/useSocket.js';
 export { clearStoredPlayerAvatar, getStoredPlayerAvatar, storePlayerAvatar } from './utils/player-avatar.js';
+export { getStoredPlayerName, MAX_PLAYER_NAME_LENGTH, storePlayerName } from './utils/player-name.js';
 /* @ts-ignore */
 export {
   type CardPlayData,

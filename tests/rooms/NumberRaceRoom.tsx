@@ -1,10 +1,11 @@
 // NumberRaceのルーム画面
 
 /// <reference types="vite/client" />
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   GameTurnUpdateData,
   getStoredPlayerAvatar,
+  getStoredPlayerName,
   Player,
   PlayerId,
   PlayField,
@@ -35,9 +36,10 @@ export function NumberRaceRoom() {
   const navigate = useNavigate();
   const socket = useSocket(SERVER_URL);
 
-  const [userName, setUserName] = useState<string>('');
+  const [userName] = useState(() => getStoredPlayerName());
   const [isJoining, setIsJoining] = useState<boolean>(false);
   const [hasJoined, setHasJoined] = useState<boolean>(false);
+  const joinAttemptRef = useRef<string | null>(null);
 
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -52,20 +54,6 @@ export function NumberRaceRoom() {
   const canSubmit = players.length >= 2 && !gameResult && !hasSubmitted;
 
   const GAME_ID = 'numberrace';
-
-  const handleJoinRoom = useCallback(() => {
-    if (!socket || !roomId || userName.trim() === '' || isJoining) return;
-
-    setIsJoining(true);
-    setGameResult(null);
-    setRoundSummary('');
-    socket.emit('room:join', {
-      roomId,
-      gameId: GAME_ID,
-      playerName: userName.trim(),
-      avatarDataUrl: getStoredPlayerAvatar(),
-    } as RoomJoinData);
-  }, [socket, roomId, userName, isJoining]);
 
   useEffect(() => {
     if (!socket || !roomId) return;
@@ -116,6 +104,17 @@ export function NumberRaceRoom() {
     socket.on('game:end', handleGameEnd);
     socket.on('numberrace:bonus:update', handleWinnerBonusUpdate);
 
+    if (userName.trim() && joinAttemptRef.current !== roomId) {
+      joinAttemptRef.current = roomId;
+      setIsJoining(true);
+      socket.emit('room:join', {
+        roomId,
+        gameId: GAME_ID,
+        playerName: userName.trim(),
+        avatarDataUrl: getStoredPlayerAvatar(),
+      } as RoomJoinData);
+    }
+
     return () => {
       socket.off('client:ready-to-sync', onClientReady);
       socket.off('players:update', handlePlayersUpdate);
@@ -124,7 +123,7 @@ export function NumberRaceRoom() {
       socket.off('game:end', handleGameEnd);
       socket.off('numberrace:bonus:update', handleWinnerBonusUpdate);
     };
-  }, [socket, roomId]);
+  }, [socket, roomId, userName]);
 
   const isWinnerBonusLocked = !!gameResult || players.some((player) => player.isHolding);
   const parsedWinnerBonus = Number(winnerBonusDraft);
@@ -143,35 +142,18 @@ export function NumberRaceRoom() {
   if (!hasJoined) {
     return (
       <main className="numberrace-room numberrace-join-screen">
-        <form
-          className="numberrace-join-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleJoinRoom();
-          }}
-        >
-          <p className="numberrace-join-room-id">NumberRace / Room ID: {roomId}</p>
-          <h1>ルーム参加</h1>
-          <label htmlFor="numberrace-player-name">プレイヤー名</label>
-          <input
-            id="numberrace-player-name"
-            className="numberrace-name-input"
-            type="text"
-            placeholder="名前を入力"
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}
-            disabled={isJoining}
-            autoFocus
-          />
-          <div className="numberrace-join-actions">
-            <button className="numberrace-join-button" type="submit" disabled={userName.trim() === '' || isJoining}>
-              {isJoining ? '参加中...' : 'ルームに参加'}
-            </button>
-            <button className="numberrace-exit-button" type="button" onClick={() => navigate('/')}>
-              ロビーへ戻る
-            </button>
-          </div>
-        </form>
+        <div>
+          <p>
+            {userName.trim()
+              ? isJoining
+                ? 'ルームに参加しています...'
+                : 'ルームに接続できませんでした。'
+              : 'プレイヤー名が未設定です。'}
+          </p>
+          <button className="numberrace-exit-button" type="button" onClick={() => navigate('/')}>
+            ロビーへ戻る
+          </button>
+        </div>
       </main>
     );
   }

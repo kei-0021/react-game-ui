@@ -93,6 +93,24 @@
   gap: 8px;
 }
 
+.playerNameSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playerNameInput {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+  font: inherit;
+}
+
 .avatarSection {
   display: flex;
   flex-direction: column;
