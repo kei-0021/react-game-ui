@@ -29,6 +29,7 @@
 `holdButtonText`を指定すると、ホールド操作ボタンのラベルを変更できます。
 `showCardPreview`を`false`にすると、カードにホバーしたときの拡大プレビューを無効にできます（既定値は`true`です）。
 `allowCardDrag`を指定すると、プレイボタンを表示せずに自分のカードをドラッグ可能にできます。ドロップ先の`PlayField`は`dropAction="hold"`を指定すると、カードを通常プレイではなくホールドとして送信します。
+`myPlayerId`が指定されているときに`betweenPlayers`へ要素を渡すと、ScoreBoard内を「自分以外のプレイヤー → betweenPlayers → 自分」の順に分けて表示します。未指定時は全プレイヤーを従来どおり一覧表示します。
 
 ```tsx
 <ScoreBoard

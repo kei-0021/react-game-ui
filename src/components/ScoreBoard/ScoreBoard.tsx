@@ -13,6 +13,7 @@ type ScoreBoardProps = {
   roomId: RoomId;
   players: Player[];
   className?: string;
+  betweenPlayers?: React.ReactNode;
   showCardPreview?: boolean;
   allowCardDrag?: boolean;
   currentPlayerId?: PlayerId | null;
@@ -36,17 +37,21 @@ type ScoreBoardProps = {
  * 個別の有効フラグが `enabled` (全体設定) よりも優先して適用される。
  * @param {Socket} socket - Socket.ioのインスタンス
  * @param {RoomId} roomId - 現在のルームID
+ * @param {Player[]} players - ルームに参加しているプレイヤーのリスト
+ * @param {string} [className] - ルート要素に追加するCSSクラス
+ * @param {React.ReactNode} [betweenPlayers] - myPlayerId指定時、自分以外と自分の表示の間に挿入する要素。自分の表示は下に分離される
+ * @param {boolean} [showCardPreview=true] - カードホバー時のプレビューを表示するか
+ * @param {boolean} [allowCardDrag=false] - プレイボタンを表示しない場合も自分のカードをドラッグ可能にするか
  * @param {PlayerId | null} myPlayerId - ローカルプレイヤーのID
  * @param {PlayerId | null} [currentPlayerId] - 現在の手番のプレイヤーID
- * @param {Player[]} players - ルームに参加しているプレイヤーのリスト
- * @param {boolean} [showCardPreview=true] - カードホバー時のプレビューを表示するか
  * @param {number} [playCardLimit] - 1ターンにプレイ可能なカードの上限枚数
  * @param {[boolean, boolean]} [playCardButton=[true, true]] - カードプレイボタンの [表示, 有効]
  * @param {[boolean, boolean]} [holdButton=[false, true]] - カードホールドボタンの [表示, 有効]
+ * @param {string} [holdButtonText='選択カードをホールドする'] - カードホールドボタンのラベル
  * @param {[boolean, boolean]} [flipButton=[false, true]] - カードをひっくり返すボタンの [表示, 有効]
  * @param {[boolean, boolean]} [turnSkipButton=[false, true]] - ターンスキップボタンの [表示, 有効]
  * @param {[boolean, boolean]} [roundSkipButton=[false, true]] - ラウンドスキップボタンの [表示, 有効]
- * @param {{width: number, height: number}} [size={widht: 90, height: 120}] - カードのサイズ
+ * @param {{width: number, height: number}} [size={width: 90, height: 120}] - カードのサイズ
  * @param {boolean} [isDebug=false] - スコアを手動で増減できるようにするかどうか (デバッグ用)
  * @param {boolean} [enabled=true] - 各種操作が全体的に有効かどうかのフラグ (個別設定がない場合のデフォルト)
  */
@@ -57,6 +62,7 @@ export function ScoreBoard({
   currentPlayerId,
   players,
   className,
+  betweenPlayers,
   showCardPreview = true,
   allowCardDrag = false,
   playCardLimit,
@@ -79,6 +85,12 @@ export function ScoreBoard({
       tokens: p.tokens ?? [],
     }));
   }, [players]);
+
+  const shouldSeparateSelf = betweenPlayers !== undefined && myPlayerId !== null;
+  const otherPlayers = shouldSeparateSelf
+    ? displayedPlayers.filter((player) => player.id !== myPlayerId)
+    : displayedPlayers;
+  const selfPlayer = shouldSeparateSelf ? displayedPlayers.find((player) => player.id === myPlayerId) : undefined;
 
   const [selectedCards, setSelectedCards] = React.useState<CardId[]>([]);
   const [heldCards, setHeldCards] = React.useState<CardId[]>([]);
@@ -157,30 +169,33 @@ export function ScoreBoard({
 
   const isOverLimit = playCardLimit !== undefined && selectedCards.length > playCardLimit;
 
+  const renderPlayer = (player: Player) => (
+    <PlayerListItem
+      socket={socket}
+      roomId={roomId}
+      key={player.id}
+      player={player}
+      currentPlayerId={currentPlayerId}
+      myPlayerId={myPlayerId}
+      playCardButton={playCardButton}
+      selectedCards={selectedCards}
+      heldCards={heldCards}
+      toggleCardSelection={toggleCardSelection}
+      size={size}
+      isDebug={isDebug}
+      enabled={enabled}
+      showCardPreview={showCardPreview}
+      allowCardDrag={allowCardDrag}
+    />
+  );
+
   return (
     <div className={[scoreBoardStyles.scoreBoardContainer, className].filter(Boolean).join(' ')}>
-      <h2 className={scoreBoardStyles.title}>ゲームスコアボード</h2>
-      <ul className={scoreBoardStyles.playerList}>
-        {displayedPlayers.map((player) => (
-          <PlayerListItem
-            socket={socket}
-            roomId={roomId}
-            key={player.id}
-            player={player}
-            currentPlayerId={currentPlayerId}
-            myPlayerId={myPlayerId}
-            playCardButton={playCardButton}
-            selectedCards={selectedCards}
-            heldCards={heldCards}
-            toggleCardSelection={toggleCardSelection}
-            size={size}
-            isDebug={isDebug}
-            enabled={enabled}
-            showCardPreview={showCardPreview}
-            allowCardDrag={allowCardDrag}
-          />
-        ))}
-      </ul>
+      <ul className={scoreBoardStyles.playerList}>{otherPlayers.map(renderPlayer)}</ul>
+
+      {shouldSeparateSelf && betweenPlayers}
+
+      {selfPlayer && <ul className={scoreBoardStyles.playerList}>{renderPlayer(selfPlayer)}</ul>}
 
       <div className={scoreBoardStyles.buttonArea}>
         {isOverLimit && (
