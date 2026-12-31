@@ -1,0 +1,192 @@
+.numberrace-room {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24px;
+  background-image:
+    repeating-linear-gradient(135deg, rgb(233 203 127 / 3.5%) 0 1px, transparent 1px 14px),
+    linear-gradient(145deg, #123a30, #1f5942);
+  background-color: #12392f;
+  color: #f7eccd;
+}
+
+.numberrace-join-screen {
+  display: grid;
+  place-items: center;
+}
+
+.numberrace-join-form {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: 28px;
+  border-left: 4px solid #cb5935;
+  background: #e6be65;
+  color: #243328;
+}
+
+.numberrace-join-form h1 {
+  margin: 0 0 24px;
+  font-size: 1.75rem;
+}
+
+.numberrace-join-room-id {
+  margin: 0 0 8px;
+  color: #465143;
+  font-size: 0.9rem;
+}
+
+.numberrace-join-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.numberrace-name-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #596b52;
+  border-radius: 3px;
+  background: #fffaf0;
+  color: #243328;
+  font: inherit;
+}
+
+.numberrace-join-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+  gap: 10px;
+}
+
+.numberrace-join-button,
+.numberrace-join-actions .numberrace-exit-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.numberrace-join-button {
+  border: 1px solid #a84223;
+  background: #c95f32;
+  color: #fff0c8;
+}
+
+.numberrace-join-button:hover:not(:disabled) {
+  background: #b94d2b;
+}
+
+.numberrace-join-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.numberrace-join-actions .numberrace-exit-button {
+  border-color: #315746;
+  background: transparent;
+  color: #243328;
+}
+
+.numberrace-join-actions .numberrace-exit-button:hover,
+.numberrace-join-actions .numberrace-exit-button:focus-visible {
+  background: rgb(36 51 40 / 8%);
+}
+
+.numberrace-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.numberrace-room-header h1,
+.numberrace-room-header p {
+  margin: 0 0 8px;
+}
+
+.numberrace-exit-button {
+  padding: 8px 14px;
+  border: 1px solid #e6be65;
+  border-radius: 4px;
+  background: #123a30;
+  color: #f7eccd;
+  font: inherit;
+  cursor: pointer;
+}
+
+.numberrace-exit-button:hover,
+.numberrace-exit-button:focus-visible {
+  background: #1f5942;
+}
+
+.game-rules {
+  max-width: 720px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #cb5935;
+  background: #e6be65;
+  color: #243328;
+}
+
+.game-result {
+  max-width: 720px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #cb5935;
+  background: #eed58f;
+  color: #243328;
+}
+
+.game-rules h2,
+.game-result h2 {
+  margin-top: 0;
+}
+
+.game-status {
+  font-weight: bold;
+}
+
+.round-summary {
+  max-width: 900px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-left: 4px solid #d8aa4e;
+  background: rgb(10 37 31 / 82%);
+  color: #f7eccd;
+  font-weight: bold;
+}
+
+.numberrace-room .numberrace-scoreboard {
+  margin-top: 20px;
+  border-color: #c9953a;
+  background-color: #dbe7c7;
+  color: #192d24;
+}
+
+.round-display {
+  display: inline-block;
+  margin-bottom: 15px;
+  padding: 5px 15px;
+  border-radius: 5px;
+  background-color: #c95f32;
+  color: #fff0c8;
+  font-weight: bold;
+}
+
+@media (max-width: 560px) {
+  .numberrace-join-form {
+    padding: 22px;
+  }
+
+  .numberrace-join-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .numberrace-room-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

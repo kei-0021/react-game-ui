@@ -66,7 +66,7 @@ export type GameParam = {
   onTokenMove?: (state: RoomState, manager: RoomManager, newLocation: any) => void;
   onDiceRoll?: (value: number, manager: RoomManager) => void;
   onNextRound?: (state: RoomState, manager: RoomManager) => void;
-  checkGameEnd?: (state: RoomState) => void;
+  checkGameEnd?: (state: RoomState) => boolean;
   onGameEnd?: (state: RoomState) => any;
   components: ComponentInfo[];
 };

@@ -12,11 +12,13 @@ type ScoreBoardProps = {
   socket: Socket;
   roomId: RoomId;
   players: Player[];
+  className?: string;
   currentPlayerId?: PlayerId | null;
   myPlayerId: PlayerId | null;
   playCardLimit?: number;
   playCardButton?: [boolean, boolean];
   holdButton?: [boolean, boolean];
+  holdButtonText?: string;
   flipButton?: [boolean, boolean];
   turnSkipButton?: [boolean, boolean];
   roundSkipButton?: [boolean, boolean];
@@ -51,9 +53,11 @@ export function ScoreBoard({
   myPlayerId,
   currentPlayerId,
   players,
+  className,
   playCardLimit,
   playCardButton = [true, true],
   holdButton = [false, true],
+  holdButtonText = '選択カードをホールドする',
   flipButton = [false, true],
   turnSkipButton = [false, true],
   roundSkipButton = [false, true],
@@ -149,7 +153,7 @@ export function ScoreBoard({
   const isOverLimit = playCardLimit !== undefined && selectedCards.length > playCardLimit;
 
   return (
-    <div className={scoreBoardStyles.scoreBoardContainer}>
+    <div className={[scoreBoardStyles.scoreBoardContainer, className].filter(Boolean).join(' ')}>
       <h2 className={scoreBoardStyles.title}>ゲームスコアボード</h2>
       <ul className={scoreBoardStyles.playerList}>
         {displayedPlayers.map((player) => (
@@ -184,7 +188,7 @@ export function ScoreBoard({
           )}
           {showHold && (
             <button onClick={() => playSelectedCards({ isHold: true })} disabled={isHoldDisabled || isOverLimit}>
-              選択カードをホールドする
+              {holdButtonText}
             </button>
           )}
           {showFlip && (

@@ -196,6 +196,8 @@ export const PlayerListItem = React.memo(
                     overflow: 'visible',
                     position: 'relative',
                     display: 'flex',
+                    width: size.width,
+                    height: size.height,
                     alignItems: 'stretch',
                     justifyContent: 'stretch',
                     gap: '10px',

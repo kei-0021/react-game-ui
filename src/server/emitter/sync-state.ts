@@ -31,8 +31,8 @@ export function syncState(state: RoomState, roomManager: RoomManager, io: Server
   // ドラッグ可能オブジェクト関連
   Object.keys(state.draggables).forEach((id) => roomManager.emitDraggableUpdate(id));
 
-  // 初回の一人のみターンを更新する
-  if (state.players.length == 1) {
+  // 初回同期時は参加者数にかかわらずラウンドを開始する
+  if (state.currentRoundIndex < 0) {
     roomManager.updateRound();
   } else {
     io.to(state.roomId).emit('game:turn', {

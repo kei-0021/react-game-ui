@@ -1,6 +1,6 @@
 # コンポーネントの使い方
 
-ゲームUIコンポーネントはSocket.IO経由でルーム状態を同期します。ルームに参加済みの`socket`と`roomId`を渡してください。サンプルの接続・参加処理は[`tests/rooms/SampleRoom.tsx`](../tests/rooms/SampleRoom.tsx)を参照してください。
+ゲームUIコンポーネントはSocket.IO経由でルーム状態を同期します。ルームに参加済みの`socket`と`roomId`を渡してください。サンプルの接続・参加処理は[`tests/rooms/NumberRaceRoom.tsx`](../tests/rooms/NumberRaceRoom.tsx)を参照してください。
 
 ## Deck
 
@@ -18,11 +18,13 @@
 />
 ```
 
-`alwaysDraw`を`true`にすると、自分の手番以外でも手札にドローできます。サーバー側のデッキ設定例は[`tests/server/sampleConfig.ts`](../tests/server/sampleConfig.ts)にあります。
+`alwaysDraw`を`true`にすると、自分の手番以外でも手札にドローできます。サーバー側のデッキ設定例は[`tests/server/numberRaceConfig.ts`](../tests/server/numberRaceConfig.ts)にあります。
 
 ## ScoreBoard
 
 `ScoreBoard`はプレイヤー一覧やスコアを表示し、カードプレイやターン操作を提供します。`playCardLimit`で一度にプレイできるカード枚数を制限できます。ボタンの表示・有効状態は`[表示, 有効]`のタプルで個別に指定できます。
+任意の`className`を渡すと、外側のコンテナにアプリ固有のスタイルを適用できます。
+`holdButtonText`を指定すると、ホールド操作ボタンのラベルを変更できます。
 
 ```tsx
 <ScoreBoard

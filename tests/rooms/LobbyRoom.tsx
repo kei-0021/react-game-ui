@@ -7,6 +7,11 @@ import './LobbyRoom.css';
 
 const SERVER_URL = 'http://127.0.0.1:4000';
 
+const getGameDisplayName = (gameId: string, uppercaseFallback = false) => {
+  if (gameId.toLowerCase() === 'numberrace') return 'NumberRace';
+  return uppercaseFallback ? gameId.toUpperCase() : gameId;
+};
+
 export function LobbyRoom() {
   const [games, setGames] = useState<GameParam[]>([]);
   const [rooms, setRooms] = useState<RoomMeta[]>([]);
@@ -100,7 +105,7 @@ export function LobbyRoom() {
               className={`button primary-button`}
               disabled={!socket?.connected}
             >
-              {GameParam.gameIcon} {GameParam.gameId}
+              {GameParam.gameIcon} {getGameDisplayName(GameParam.gameId)}
             </button>
           ))}
         </div>
@@ -124,7 +129,7 @@ export function LobbyRoom() {
                 onClick={() => (!room.maxPlayers || room.playerCount < room.maxPlayers) && handleJoinRoom(room)}
               >
                 <div className="room-info">
-                  <p className="room-game-name">【{(room.gameId || 'UNKNOWN').toUpperCase()}】</p>
+                  <p className="room-game-name">【{getGameDisplayName(room.gameId || 'UNKNOWN', true)}】</p>
                   <p className="room-id">ID: {room.id}</p>
                 </div>
                 <div className="room-status">
