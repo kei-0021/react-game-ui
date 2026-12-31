@@ -24,6 +24,7 @@ type PlayerListItemProps = {
   size: { width: number; height: number };
   isDebug?: boolean;
   enabled: boolean;
+  showCardPreview: boolean;
 };
 
 export const PlayerListItem = React.memo(
@@ -40,6 +41,7 @@ export const PlayerListItem = React.memo(
     size,
     isDebug,
     enabled,
+    showCardPreview,
   }: PlayerListItemProps) => {
     const isActive = player.id === currentPlayerId;
     const playerColor = (player as any).color || '#aaaaaa';
@@ -210,7 +212,7 @@ export const PlayerListItem = React.memo(
                   canSeeFront={canSeeFront}
                   onClick={() => !isHeld && enabled && toggleCardSelection(card.id, isOwner)}
                   size={size}
-                  showPreview={true}
+                  showPreview={showCardPreview}
                 />
 
                 {/* 鍵マークのオーバーレイ表示 */}

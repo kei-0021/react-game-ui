@@ -58,6 +58,7 @@
   object-fit: fill;
   border-radius: inherit;
   background-color: transparent;
+  filter: drop-shadow(0 4px 5px rgb(18 35 28 / 38%));
 }
 
 /* テキスト表示用 */

@@ -20,11 +20,14 @@
 
 `alwaysDraw`を`true`にすると、自分の手番以外でも手札にドローできます。サーバー側のデッキ設定例は[`tests/server/numberRaceConfig.ts`](../tests/server/numberRaceConfig.ts)にあります。
 
+`CardData.frontImage`を設定すると表面に画像を表示できます。`backImage`を指定すると裏向きのカードにも画像を使えます。どちらも指定しない場合、裏面は`backColor`で表示されます。
+
 ## ScoreBoard
 
 `ScoreBoard`はプレイヤー一覧やスコアを表示し、カードプレイやターン操作を提供します。`playCardLimit`で一度にプレイできるカード枚数を制限できます。ボタンの表示・有効状態は`[表示, 有効]`のタプルで個別に指定できます。
 任意の`className`を渡すと、外側のコンテナにアプリ固有のスタイルを適用できます。
 `holdButtonText`を指定すると、ホールド操作ボタンのラベルを変更できます。
+`showCardPreview`を`false`にすると、カードにホバーしたときの拡大プレビューを無効にできます（既定値は`true`です）。
 
 ```tsx
 <ScoreBoard

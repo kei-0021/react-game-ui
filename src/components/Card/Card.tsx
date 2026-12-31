@@ -9,6 +9,17 @@ export const CardDisplayContent = React.memo(
   ({ card, canSeeFront, size }: { card: CardData; canSeeFront: boolean; size: { width: number; height: number } }) => {
     // 裏向きの場合
     if (!canSeeFront) {
+      if (card.backImage) {
+        return (
+          <img
+            src={card.backImage}
+            alt=""
+            className={cardStyles.cardImage}
+            style={{ width: size.width, height: size.height }}
+          />
+        );
+      }
+
       return (
         <div
           className={cardStyles.deckCard}

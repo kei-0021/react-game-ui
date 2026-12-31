@@ -7,6 +7,19 @@ import { useNavigate, useParams } from 'react-router-dom';
 import './NumberRaceRoom.css';
 
 const SERVER_URL = 'http://127.0.0.1:4000';
+const NUMBER_CARD_IMAGES: Record<string, string> = {
+  '1': new URL('../../src/assets/number/card_01.png', import.meta.url).href,
+  '2': new URL('../../src/assets/number/card_02.png', import.meta.url).href,
+  '3': new URL('../../src/assets/number/card_03.png', import.meta.url).href,
+  '4': new URL('../../src/assets/number/card_04.png', import.meta.url).href,
+  '5': new URL('../../src/assets/number/card_05.png', import.meta.url).href,
+  '6': new URL('../../src/assets/number/card_06.png', import.meta.url).href,
+  '7': new URL('../../src/assets/number/card_07.png', import.meta.url).href,
+  '8': new URL('../../src/assets/number/card_08.png', import.meta.url).href,
+  '9': new URL('../../src/assets/number/card_09.png', import.meta.url).href,
+  '10': new URL('../../src/assets/number/card_10.png', import.meta.url).href,
+};
+const NUMBER_CARD_BACK_IMAGE = new URL('../../src/assets/number/card_back.png', import.meta.url).href;
 
 export function NumberRaceRoom() {
   const { roomId } = useParams<{ roomId: string }>();
@@ -53,7 +66,16 @@ export function NumberRaceRoom() {
     };
 
     const handlePlayersUpdate = (updatedPlayers: Player[]) => {
-      setPlayers(updatedPlayers);
+      setPlayers(
+        updatedPlayers.map((player) => ({
+          ...player,
+          cards: player.cards.map((card) => ({
+            ...card,
+            frontImage: NUMBER_CARD_IMAGES[card.name] ?? card.frontImage,
+            backImage: NUMBER_CARD_BACK_IMAGE,
+          })),
+        })),
+      );
     };
 
     const handleGameTurn = (data: GameTurnUpdateData) => {
@@ -173,6 +195,7 @@ export function NumberRaceRoom() {
         socket={socket}
         roomId={roomId}
         players={players}
+        showCardPreview={false}
         currentPlayerId={null}
         myPlayerId={myPlayerId}
         playCardButton={[false, false]}

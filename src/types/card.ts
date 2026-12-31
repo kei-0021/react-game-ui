@@ -18,6 +18,7 @@ import type { CardId, DeckId, PlayerId } from './definition.js';
  * @property {[CardLocation, CardState]} [fieldBackCondition] - プレイフィールドから戻る際の条件 [場所, 状態]
  * @property {boolean} isFaceUp - 表向きかどうか
  * @property {string} [frontImage] - 表面の画像URL
+ * @property {string} [backImage] - 裏面の画像URL
  * @property {string} backColor - 裏面のカラーコード
  * @property {Coordinate} [coordinate] - フィールド上の座標 (0-100%)
  * @property {boolean} [freeShape] - trueの場合、カード標準の枠線や背景を排除し、画像の形状を活かす（透過PNG用）
@@ -37,6 +38,7 @@ export type CardData = {
   fieldBackCondition?: [CardLocation, CardState];
   isFaceUp: boolean;
   frontImage?: string;
+  backImage?: string;
   backColor: string;
   coordinate?: Coordinate;
   freeShape?: boolean;

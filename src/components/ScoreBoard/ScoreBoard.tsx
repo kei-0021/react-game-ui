@@ -13,6 +13,7 @@ type ScoreBoardProps = {
   roomId: RoomId;
   players: Player[];
   className?: string;
+  showCardPreview?: boolean;
   currentPlayerId?: PlayerId | null;
   myPlayerId: PlayerId | null;
   playCardLimit?: number;
@@ -37,6 +38,7 @@ type ScoreBoardProps = {
  * @param {PlayerId | null} myPlayerId - ローカルプレイヤーのID
  * @param {PlayerId | null} [currentPlayerId] - 現在の手番のプレイヤーID
  * @param {Player[]} players - ルームに参加しているプレイヤーのリスト
+ * @param {boolean} [showCardPreview=true] - カードホバー時のプレビューを表示するか
  * @param {number} [playCardLimit] - 1ターンにプレイ可能なカードの上限枚数
  * @param {[boolean, boolean]} [playCardButton=[true, true]] - カードプレイボタンの [表示, 有効]
  * @param {[boolean, boolean]} [holdButton=[false, true]] - カードホールドボタンの [表示, 有効]
@@ -54,6 +56,7 @@ export function ScoreBoard({
   currentPlayerId,
   players,
   className,
+  showCardPreview = true,
   playCardLimit,
   playCardButton = [true, true],
   holdButton = [false, true],
@@ -171,6 +174,7 @@ export function ScoreBoard({
             size={size}
             isDebug={isDebug}
             enabled={enabled}
+            showCardPreview={showCardPreview}
           />
         ))}
       </ul>
