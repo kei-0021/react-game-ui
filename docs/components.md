@@ -1,0 +1,64 @@
+# コンポーネントの使い方
+
+ゲームUIコンポーネントはSocket.IO経由でルーム状態を同期します。ルームに参加済みの`socket`と`roomId`を渡してください。サンプルの接続・参加処理は[`tests/rooms/SampleRoom.tsx`](../tests/rooms/SampleRoom.tsx)を参照してください。
+
+## Deck
+
+`Deck`は山札の表示、ドロー、シャッフル、リセットを行います。`deckId`はサーバーの`GameParam.initialDecks`に登録したデッキIDと一致させます。手札にドローする場合は`currentPlayerId`と`myPlayerId`を渡して手番を判定できるようにします。
+
+```tsx
+<Deck
+  socket={socket}
+  roomId={roomId}
+  deckId="numberDeck"
+  title="数字カード"
+  currentPlayerId={currentPlayerId}
+  myPlayerId={myPlayerId}
+  alwaysDraw={false}
+/>
+```
+
+`alwaysDraw`を`true`にすると、自分の手番以外でも手札にドローできます。サーバー側のデッキ設定例は[`tests/server/sampleConfig.ts`](../tests/server/sampleConfig.ts)にあります。
+
+## ScoreBoard
+
+`ScoreBoard`はプレイヤー一覧やスコアを表示し、カードプレイやターン操作を提供します。`playCardLimit`で一度にプレイできるカード枚数を制限できます。ボタンの表示・有効状態は`[表示, 有効]`のタプルで個別に指定できます。
+
+```tsx
+<ScoreBoard
+  socket={socket}
+  roomId={roomId}
+  players={players}
+  currentPlayerId={currentPlayerId}
+  myPlayerId={myPlayerId}
+  playCardLimit={2}
+/>
+```
+
+`autoNextTurnOnCardPlay`は`ScoreBoard`のPropsではありません。カードプレイ後の進行を変更する場合は、サーバー側の`GameParam.onCardPlay`など、実際のゲームロジックに設定してください。
+
+## Dice
+
+`Dice`はクリック時にサーバーへロールを要求し、結果をルーム内で同期します。`diceId`はサーバーの`GameParam.dice`に登録したダイスのIDと一致させます。面数はコンポーネントPropsではなくサーバー設定で指定します。
+
+サーバー設定:
+
+```ts
+dice: {
+  d6: { id: 'd6', sides: 6, currentValue: 1 },
+}
+```
+
+クライアント:
+
+```tsx
+<Dice socket={socket} roomId={roomId} diceId="d6" title="6面ダイス" />
+```
+
+## Timer
+
+`Timer`の`initialDuration`は秒数です。`onFinish`はサーバーから終了イベントを受信したときに呼び出されます。
+
+```tsx
+<Timer socket={socket} roomId={roomId} initialDuration={30} onFinish={() => console.log('タイマー終了')} />
+```
