@@ -2,7 +2,15 @@
 
 /// <reference types="vite/client" />
 import { useCallback, useEffect, useState } from 'react';
-import { GameTurnUpdateData, Player, PlayerId, RoomJoinData, ScoreBoard, useSocket } from 'react-game-ui';
+import {
+  GameTurnUpdateData,
+  getStoredPlayerAvatar,
+  Player,
+  PlayerId,
+  RoomJoinData,
+  ScoreBoard,
+  useSocket,
+} from 'react-game-ui';
 import { useNavigate, useParams } from 'react-router-dom';
 import './NumberRaceRoom.css';
 
@@ -52,6 +60,7 @@ export function NumberRaceRoom() {
       roomId,
       gameId: GAME_ID,
       playerName: userName.trim(),
+      avatarDataUrl: getStoredPlayerAvatar(),
     } as RoomJoinData);
   }, [socket, roomId, userName, isJoining]);
 
@@ -155,15 +164,15 @@ export function NumberRaceRoom() {
           退出してロビーへ戻る
         </button>
       </header>
-      <section className="game-rules">
-        <h2>ルール</h2>
+      <details className="game-rules" open>
+        <summary>ルール</summary>
         <p>山札は1〜10の数字カードが各3枚、計30枚です。各プレイヤーに3枚配られます。</p>
         <p>毎ラウンド、手札から1枚を選んで伏せて提出してください。</p>
         <p>
           全員が提出すると同時に公開。数字 × ラウンド数が得点になり、単独首位は5点ボーナス、同値首位はボーナスなしです。
         </p>
         <p>3ラウンド終了時に合計得点が最も高い人の勝ちです。自分の手札は自分だけに見えます。</p>
-      </section>
+      </details>
       <div className="round-display">ラウンド {currentRound} / 3</div>
       {players.length < 2 && <p className="game-status">対戦開始には、もう1人の参加が必要です。</p>}
       {players.length >= 2 && !gameResult && (

@@ -140,7 +140,16 @@
   color: #243328;
 }
 
-.game-rules h2,
+.game-rules summary {
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.game-rules[open] summary {
+  margin-bottom: 12px;
+}
+
 .game-result h2 {
   margin-top: 0;
 }
