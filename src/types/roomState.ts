@@ -18,6 +18,7 @@ import type { DraggableData } from './draggable.js';
 import type { Phase } from './phase.js';
 import type { Player } from './player.js';
 import type { Position } from './position.js';
+import type { ChatMessageData } from './socketData.js';
 import type { TokenData } from './token.js';
 
 /**
@@ -63,4 +64,5 @@ export type RoomState = {
   timer: NodeJS.Timeout;
   maxZIndex: number;
   systemMessageHistory: string[];
+  chatHistory: ChatMessageData[];
 };

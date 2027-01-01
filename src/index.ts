@@ -3,6 +3,7 @@
 // コンポーネントは JS 実体に .js をつける
 export { Cell } from './components/Board/Cell.js';
 export { GridBoard } from './components/Board/GridBoard.js';
+export { ChatSection } from './components/ChatSection.js';
 export { Deck } from './components/Deck.js';
 export { Dice } from './components/Dice.js';
 export { Draggable } from './components/Draggable.js';
@@ -47,6 +48,9 @@ export { getStoredPlayerName, MAX_PLAYER_NAME_LENGTH, storePlayerName } from './
 /* @ts-ignore */
 export {
   type CardPlayData,
+  type ChatMessageData,
+  type ChatRoomData,
+  type ChatSendData,
   type DeckDrawData,
   type GameTurnUpdateData,
   type LobbyGameList,

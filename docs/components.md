@@ -90,3 +90,11 @@ dice: {
 ```tsx
 <Timer socket={socket} roomId={roomId} initialDuration={30} onFinish={() => console.log('タイマー終了')} />
 ```
+
+## ChatSection
+
+`ChatSection`はルーム参加者間のテキストチャットを表示します。送信者名とアイコンはサーバーが参加中のプレイヤー情報から設定し、本文を枠付きで表示します。直近100件をルーム状態に保持し、メッセージは最大500文字です。
+
+```tsx
+<ChatSection socket={socket} roomId={roomId} />
+```

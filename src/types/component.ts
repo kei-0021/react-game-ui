@@ -14,6 +14,7 @@ export const COMPONENT_TYPES = [
   'Dice',
   'Timer',
   'SystemMessageWindow',
+  'ChatSection',
 ] as const;
 
 /**

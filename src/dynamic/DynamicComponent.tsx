@@ -3,6 +3,7 @@ import { GridBoard, Player, ScoreBoard, SystemMessageWindow } from '@/index.js';
 import { PlayerId, RoomId } from '@/types/definition.js';
 import { useEffect, useMemo } from 'react';
 import type { Socket } from 'socket.io-client';
+import { ChatSection } from '../components/ChatSection.js';
 import { Deck } from '../components/Deck.js';
 import { Dice } from '../components/Dice.js';
 import { Draggable } from '../components/Draggable.js';
@@ -113,6 +114,9 @@ export const DynamicComponent = ({
 
       case 'SystemMessageWindow':
         return <SystemMessageWindow {...commonProps} />;
+
+      case 'ChatSection':
+        return <ChatSection {...commonProps} />;
 
       // 未定義のコンポーネントが来た場合
       default:

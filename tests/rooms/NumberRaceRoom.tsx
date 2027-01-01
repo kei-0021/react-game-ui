@@ -3,6 +3,8 @@
 /// <reference types="vite/client" />
 import { useEffect, useRef, useState } from 'react';
 import {
+  ChatSection,
+  ComponentInfo,
   GameTurnUpdateData,
   getStoredPlayerAvatar,
   getStoredPlayerName,
@@ -43,6 +45,7 @@ export function NumberRaceRoom() {
 
   const [myPlayerId, setMyPlayerId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
+  const [chatComponents, setChatComponents] = useState<ComponentInfo[]>([]);
   const [currentRound, setCurrentRound] = useState<number>(1);
   const [winnerBonus, setWinnerBonus] = useState<number>(5);
   const [winnerBonusDraft, setWinnerBonusDraft] = useState('5');
@@ -83,6 +86,10 @@ export function NumberRaceRoom() {
       setCurrentRound(Math.max(1, data.currentRoundIndex + 1));
     };
 
+    const handleGameComponent = (data: { components: ComponentInfo[] }) => {
+      setChatComponents(data.components.filter((component) => component.type === 'ChatSection'));
+    };
+
     const handleSystemMessage = (data: { message: string }) => {
       setRoundSummary(data.message);
     };
@@ -100,6 +107,7 @@ export function NumberRaceRoom() {
     socket.on('client:ready-to-sync', onClientReady);
     socket.on('players:update', handlePlayersUpdate);
     socket.on('game:turn', handleGameTurn);
+    socket.on('game:component', handleGameComponent);
     socket.on('system:message', handleSystemMessage);
     socket.on('game:end', handleGameEnd);
     socket.on('numberrace:bonus:update', handleWinnerBonusUpdate);
@@ -119,6 +127,7 @@ export function NumberRaceRoom() {
       socket.off('client:ready-to-sync', onClientReady);
       socket.off('players:update', handlePlayersUpdate);
       socket.off('game:turn', handleGameTurn);
+      socket.off('game:component', handleGameComponent);
       socket.off('system:message', handleSystemMessage);
       socket.off('game:end', handleGameEnd);
       socket.off('numberrace:bonus:update', handleWinnerBonusUpdate);
@@ -247,6 +256,9 @@ export function NumberRaceRoom() {
         turnSkipButton={[false, false]}
         enabled={canSubmit}
       />
+      {chatComponents.map((component) => (
+        <ChatSection key={component.id} socket={socket} roomId={roomId} />
+      ))}
       {gameResult && (
         <section className="game-result" aria-live="polite">
           <h2>{gameResult.winners.length > 1 ? '引き分け' : 'ゲーム終了'}</h2>

@@ -160,6 +160,7 @@ export function createState(roomId: RoomId, param: GameParam): RoomState {
     timer: {} as NodeJS.Timeout,
     maxZIndex: initialMaxZIndex,
     systemMessageHistory: [],
+    chatHistory: [],
   };
 
   server_log('room', state.gameId, roomId, `ルーム初期化完了`);

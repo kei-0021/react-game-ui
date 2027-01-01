@@ -1,7 +1,7 @@
 import chokidar from 'chokidar';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import type { GameId, GameParam } from '../src/index.js';
 import { LiveGameServer } from '../src/server/live-server.js';
 import { loadJsonAssert, RoomConfig } from '../src/server/server-io-utils.js';
@@ -57,6 +57,20 @@ async function startServer() {
 
       // ツール群を渡してプリセットを生成
       gameParams[config.gameId] = await config.setup(loadedData);
+
+      const savedDataPath = path.join(serverDirPath, `${config.gameId}Data.ts`);
+      if (fs.existsSync(savedDataPath)) {
+        const savedDataUrl = pathToFileURL(savedDataPath);
+        savedDataUrl.searchParams.set('update', String(Date.now()));
+        const savedDataModule = await import(savedDataUrl.href);
+        const savedParam = Object.values(savedDataModule).find(
+          (value): value is Partial<GameParam> => typeof value === 'object' && value !== null,
+        );
+
+        if (savedParam) {
+          gameParams[config.gameId] = { ...gameParams[config.gameId], ...savedParam };
+        }
+      }
 
       allLoadedData.set(config.gameId, loadedData);
     }

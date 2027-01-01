@@ -280,3 +280,21 @@ export type SystemMessageData = {
   message: string;
   isPersistent?: boolean;
 };
+
+export type ChatMessageData = {
+  playerId: PlayerId;
+  playerName: string;
+  playerColor: string;
+  avatarDataUrl?: string;
+  message: string;
+  sentAt: number;
+};
+
+export type ChatSendData = {
+  roomId: RoomId;
+  message: string;
+};
+
+export type ChatRoomData = {
+  roomId: RoomId;
+};
